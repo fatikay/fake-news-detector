@@ -15,242 +15,308 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
-# Clean, restrained editorial theme with mobile-first responsive CSS
+# Force consistent dark navy/slate theme (prevents Streamlit Light Mode clashes)
 st.markdown(
     """
-    <style>
-        .stApp {
-            background-color: #111318;
-            color: #e5e7eb;
-        }
+<style>
+    :root {
+        color-scheme: dark;
+    }
+    .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {
+        background-color: #0F172A !important;
+        color: #F8FAFC !important;
+    }
+    section[data-testid="stSidebar"] {
+        background-color: #0B1120 !important;
+        border-right: 1px solid #334155;
+    }
+    .block-container {
+        padding-top: 2rem;
+        padding-bottom: 3rem;
+        max-width: 860px;
+    }
+    /* Header */
+    .app-header {
+        border-bottom: 1px solid #334155;
+        padding-bottom: 1rem;
+        margin-bottom: 1.25rem;
+    }
+    .app-kicker {
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #94A3B8;
+        margin-bottom: 0.3rem;
+    }
+    .app-title {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: #F8FAFC;
+        margin: 0;
+        letter-spacing: -0.02em;
+        line-height: 1.2;
+    }
+    .app-subtitle {
+        font-size: 0.92rem;
+        color: #94A3B8;
+        margin-top: 0.35rem;
+        margin-bottom: 0;
+    }
+    /* Labels for selectboxes & text area */
+    label[data-testid="stWidgetLabel"] p {
+        color: #94A3B8 !important;
+        font-size: 0.82rem !important;
+        font-weight: 600 !important;
+    }
+    /* Dropdowns */
+    div[data-baseweb="select"] > div {
+        background-color: #1E293B !important;
+        border: 1px solid #475569 !important;
+        border-radius: 8px !important;
+        color: #F8FAFC !important;
+    }
+    div[data-baseweb="select"] span,
+    div[data-baseweb="select"] div {
+        color: #F8FAFC !important;
+    }
+    div[data-baseweb="select"] svg {
+        fill: #60A5FA !important;
+        color: #60A5FA !important;
+    }
+    /* Dropdown menu list */
+    ul[role="listbox"] {
+        background-color: #1E293B !important;
+        border: 1px solid #475569 !important;
+    }
+    ul[role="listbox"] li {
+        color: #F8FAFC !important;
+    }
+    ul[role="listbox"] li:hover {
+        background-color: #334155 !important;
+    }
+    /* Metrics Strip with tinted numbers */
+    .metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        margin: 1rem 0 1.4rem 0;
+    }
+    .metric-card {
+        background: #1E293B;
+        border: 1px solid #334155;
+        border-radius: 8px;
+        padding: 0.8rem 0.95rem;
+    }
+    .metric-label {
+        font-size: 0.7rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #94A3B8;
+    }
+    .metric-value {
+        font-size: 1.3rem;
+        font-weight: 700;
+        margin-top: 2px;
+        font-variant-numeric: tabular-nums;
+    }
+    .m-acc { color: #60A5FA; }
+    .m-f1  { color: #A78BFA; }
+    .m-pre { color: #34D399; }
+    .m-rec { color: #FBBF24; }
+    /* Text Area (recessed dark input with soft border + blue focus ring) */
+    .stTextArea textarea {
+        background-color: #0B1120 !important;
+        border: 1px solid #475569 !important;
+        border-radius: 8px !important;
+        color: #F8FAFC !important;
+        font-size: 0.96rem !important;
+        padding: 12px 14px !important;
+        caret-color: #3B82F6 !important;
+    }
+    .stTextArea textarea::placeholder {
+        color: #64748B !important;
+    }
+    .stTextArea textarea:focus {
+        border-color: #3B82F6 !important;
+        box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.35) !important;
+        outline: none !important;
+    }
+    /* Sample Buttons (neutral slate) */
+    div.stButton > button {
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.88rem;
+        border: 1px solid #475569;
+        background-color: #334155;
+        color: #F8FAFC;
+        transition: all 0.15s ease;
+    }
+    div.stButton > button:hover {
+        background-color: #475569;
+        border-color: #64748B;
+        color: #F8FAFC;
+    }
+    /* Clear Button (subtle red outline) */
+    div[data-testid="stHorizontalBlock"] > div:last-child div.stButton > button {
+        background-color: transparent !important;
+        border: 1px solid #EF4444 !important;
+        color: #F87171 !important;
+    }
+    div[data-testid="stHorizontalBlock"] > div:last-child div.stButton > button:hover {
+        background-color: rgba(239, 68, 68, 0.15) !important;
+        border-color: #F87171 !important;
+        color: #FCA5A5 !important;
+    }
+    /* Primary Analyze Button (Bright Blue) */
+    div.stButton > button[kind="primary"] {
+        background-color: #3B82F6 !important;
+        color: #F8FAFC !important;
+        border: 1px solid #3B82F6 !important;
+        font-weight: 700 !important;
+        margin-top: 0.35rem;
+    }
+    div.stButton > button[kind="primary"]:hover {
+        background-color: #2563EB !important;
+        border-color: #2563EB !important;
+    }
+    /* Verdict Box */
+    .verdict-box {
+        border-radius: 8px;
+        padding: 1.15rem 1.35rem;
+        margin: 0.85rem 0 1.1rem 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+    }
+    .verdict-real {
+        background-color: #052E16;
+        border: 1px solid #10B981;
+        border-left: 5px solid #22C55E;
+    }
+    .verdict-fake {
+        background-color: #450A0A;
+        border: 1px solid #EF4444;
+        border-left: 5px solid #EF4444;
+    }
+    .verdict-meta {
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #CBD5E1;
+    }
+    .verdict-label {
+        font-size: 1.45rem;
+        font-weight: 700;
+        margin-top: 2px;
+    }
+    .verdict-conf {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+    }
+    /* Highlighted Text */
+    .hl-box {
+        background: #1E293B;
+        border: 1px solid #334155;
+        border-radius: 8px;
+        padding: 0.95rem 1.1rem;
+        line-height: 1.85;
+        font-size: 0.96rem;
+        color: #F8FAFC;
+        margin-bottom: 1rem;
+        word-wrap: break-word;
+    }
+    /* LIME Bars */
+    .lime-list {
+        background: #1E293B;
+        border: 1px solid #334155;
+        border-radius: 8px;
+        padding: 0.9rem 1rem;
+    }
+    .lime-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 9px;
+        font-size: 0.85rem;
+    }
+    .lime-row:last-child {
+        margin-bottom: 0;
+    }
+    .lime-word {
+        width: 112px;
+        flex-shrink: 0;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        color: #F8FAFC;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .lime-bar-wrap {
+        flex: 1;
+        min-width: 40px;
+        background: #0F172A;
+        border-radius: 4px;
+        height: 9px;
+        overflow: hidden;
+    }
+    .lime-bar {
+        height: 100%;
+        border-radius: 4px;
+    }
+    .lime-val {
+        width: 84px;
+        flex-shrink: 0;
+        text-align: right;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 0.78rem;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+    }
+    .section-title {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: #F8FAFC;
+        margin: 1.1rem 0 0.5rem 0;
+    }
+    /* Mobile Responsive */
+    @media (max-width: 640px) {
         .block-container {
-            padding-top: 2rem;
-            padding-bottom: 3rem;
-            max-width: 860px;
-        }
-        section[data-testid="stSidebar"] {
-            background-color: #0d0f13;
-            border-right: 1px solid #232730;
-        }
-        /* Header */
-        .app-header {
-            border-bottom: 1px solid #262b36;
-            padding-bottom: 1rem;
-            margin-bottom: 1.25rem;
-        }
-        .app-kicker {
-            font-size: 0.72rem;
-            font-weight: 600;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            color: #9ca3af;
-            margin-bottom: 0.3rem;
+            padding-top: 1.2rem;
+            padding-left: 0.9rem;
+            padding-right: 0.9rem;
         }
         .app-title {
-            font-size: 1.75rem;
-            font-weight: 700;
-            color: #f9fafb;
-            margin: 0;
-            letter-spacing: -0.02em;
-            line-height: 1.2;
+            font-size: 1.42rem;
         }
-        .app-subtitle {
-            font-size: 0.92rem;
-            color: #9ca3af;
-            margin-top: 0.35rem;
-            margin-bottom: 0;
-        }
-        /* Metrics Strip */
         .metrics-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 10px;
-            margin-bottom: 1.4rem;
-        }
-        .metric-card {
-            background: #171a21;
-            border: 1px solid #262b36;
-            border-radius: 6px;
-            padding: 0.75rem 0.9rem;
-        }
-        .metric-label {
-            font-size: 0.7rem;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-            color: #8b949e;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
         }
         .metric-value {
-            font-size: 1.25rem;
-            font-weight: 600;
-            color: #f3f4f6;
-            margin-top: 2px;
-            font-variant-numeric: tabular-nums;
+            font-size: 1.12rem;
         }
-        /* Input Box */
-        .stTextArea textarea {
-            background-color: #171a21 !important;
-            border: 1px solid #2d333f !important;
-            border-radius: 6px !important;
-            color: #f3f4f6 !important;
-            font-size: 0.96rem !important;
-            padding: 12px !important;
-        }
-        .stTextArea textarea:focus {
-            border-color: #6b7280 !important;
-        }
-        /* Buttons */
-        div.stButton > button {
-            border-radius: 6px;
-            font-weight: 500;
-            font-size: 0.88rem;
-            border: 1px solid #2d333f;
-            background-color: #171a21;
-            color: #e5e7eb;
-        }
-        div.stButton > button[kind="primary"] {
-            background-color: #f3f4f6;
-            color: #111318;
-            border: 1px solid #f3f4f6;
-            font-weight: 600;
-        }
-        div.stButton > button[kind="primary"]:hover {
-            background-color: #d1d5db;
-            border-color: #d1d5db;
-            color: #111318;
-        }
-        /* Verdict Box */
         .verdict-box {
-            background: #171a21;
-            border: 1px solid #262b36;
-            border-radius: 6px;
-            padding: 1.1rem 1.25rem;
-            margin: 0.75rem 0 1.1rem 0;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 1rem;
-        }
-        .verdict-real {
-            border-left: 4px solid #2ea043;
-        }
-        .verdict-fake {
-            border-left: 4px solid #da3633;
-        }
-        .verdict-meta {
-            font-size: 0.72rem;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-            color: #8b949e;
-        }
-        .verdict-label {
-            font-size: 1.4rem;
-            font-weight: 700;
-            margin-top: 2px;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.4rem;
         }
         .verdict-conf {
-            text-align: right;
-            font-variant-numeric: tabular-nums;
-        }
-        /* Highlighted Text */
-        .hl-box {
-            background: #171a21;
-            border: 1px solid #262b36;
-            border-radius: 6px;
-            padding: 0.9rem 1.05rem;
-            line-height: 1.85;
-            font-size: 0.96rem;
-            color: #e5e7eb;
-            margin-bottom: 1rem;
-            word-wrap: break-word;
-        }
-        /* LIME Bars */
-        .lime-list {
-            background: #171a21;
-            border: 1px solid #262b36;
-            border-radius: 6px;
-            padding: 0.85rem 1rem;
-        }
-        .lime-row {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 8px;
-            font-size: 0.85rem;
-        }
-        .lime-row:last-child {
-            margin-bottom: 0;
+            text-align: left;
         }
         .lime-word {
-            width: 110px;
-            flex-shrink: 0;
-            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-            color: #e5e7eb;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-        .lime-bar-wrap {
-            flex: 1;
-            min-width: 40px;
-            background: #232730;
-            border-radius: 4px;
-            height: 8px;
-            overflow: hidden;
-        }
-        .lime-bar {
-            height: 100%;
-            border-radius: 4px;
+            width: 82px;
+            font-size: 0.78rem;
         }
         .lime-val {
-            width: 82px;
-            flex-shrink: 0;
-            text-align: right;
-            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-            font-size: 0.78rem;
-            font-variant-numeric: tabular-nums;
+            width: 72px;
+            font-size: 0.72rem;
         }
-        .section-title {
-            font-size: 0.95rem;
-            font-weight: 600;
-            color: #f3f4f6;
-            margin: 1rem 0 0.5rem 0;
-        }
-        /* Mobile Responsive Adjustments */
-        @media (max-width: 640px) {
-            .block-container {
-                padding-top: 1.2rem;
-                padding-left: 0.9rem;
-                padding-right: 0.9rem;
-            }
-            .app-title {
-                font-size: 1.4rem;
-            }
-            .metrics-grid {
-                grid-template-columns: repeat(2, 1fr);
-                gap: 8px;
-            }
-            .metric-value {
-                font-size: 1.1rem;
-            }
-            .verdict-box {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 0.4rem;
-            }
-            .verdict-conf {
-                text-align: left;
-            }
-            .lime-word {
-                width: 82px;
-                font-size: 0.78rem;
-            }
-            .lime-val {
-                width: 72px;
-                font-size: 0.72rem;
-            }
-        }
-    </style>
-    """,
+    }
+</style>
+""",
     unsafe_allow_html=True,
 )
 
@@ -316,11 +382,11 @@ def render_highlighted_text(raw_text: str, weights_dict: dict) -> str:
         if key in weights_dict:
             w = weights_dict[key]
             if w > 0:
-                bg = "rgba(46, 160, 67, 0.22)"
-                bd = "#2ea043"
+                bg = "rgba(16, 185, 129, 0.22)"
+                bd = "#10B981"
             else:
-                bg = "rgba(218, 54, 51, 0.22)"
-                bd = "#da3633"
+                bg = "rgba(239, 68, 68, 0.24)"
+                bd = "#EF4444"
             out.append(
                 f"<span style='background:{bg}; border-bottom:2px solid {bd}; "
                 f"padding:1px 4px; border-radius:3px;'>{safe_tok}</span>"
@@ -333,19 +399,19 @@ def render_highlighted_text(raw_text: str, weights_dict: dict) -> str:
 if "news_input" not in st.session_state:
     st.session_state["news_input"] = ""
 
-# Clean Header
+# Header
 st.markdown(
     """
-    <div class="app-header">
-        <div class="app-kicker">NLP Classification &bull; LIME Interpretability</div>
-        <h1 class="app-title">Fake News Detection System</h1>
-        <p class="app-subtitle">Compare Logistic Regression and Linear SVM predictions on Nigerian and Global news datasets.</p>
-    </div>
-    """,
+<div class="app-header">
+    <div class="app-kicker">NLP Classification &bull; LIME Interpretability</div>
+    <h1 class="app-title">Fake News Detection System</h1>
+    <p class="app-subtitle">Compare Logistic Regression and Linear SVM predictions on Nigerian and Global news datasets.</p>
+</div>
+""",
     unsafe_allow_html=True,
 )
 
-# Inline controls (better for mobile than hiding everything in the sidebar)
+# Inline controls
 c_track, c_model = st.columns(2)
 with c_track:
     selected_track_name = st.selectbox("Dataset Track", list(TRACKS.keys()))
@@ -357,29 +423,29 @@ metric_key, model_path = track_cfg["models"][selected_model_name]
 metrics_data = load_metrics(str(track_cfg["metrics_file"]))
 m = metrics_data.get("models", {}).get(metric_key) if metrics_data else None
 
-# Compact 4-column desktop / 2x2 mobile metrics strip
+# Tinted 4-column desktop / 2x2 mobile metrics strip
 if m:
     st.markdown(
         f"""
-        <div class="metrics-grid">
-            <div class="metric-card">
-                <div class="metric-label">Accuracy</div>
-                <div class="metric-value">{m['accuracy'] * 100:.1f}%</div>
-            </div>
-            <div class="metric-card">
-                <div class="metric-label">F1 Score</div>
-                <div class="metric-value">{m['f1']:.3f}</div>
-            </div>
-            <div class="metric-card">
-                <div class="metric-label">Precision</div>
-                <div class="metric-value">{m['precision']:.3f}</div>
-            </div>
-            <div class="metric-card">
-                <div class="metric-label">Recall</div>
-                <div class="metric-value">{m['recall']:.3f}</div>
-            </div>
-        </div>
-        """,
+<div class="metrics-grid">
+    <div class="metric-card">
+        <div class="metric-label">Accuracy</div>
+        <div class="metric-value m-acc">{m['accuracy'] * 100:.1f}%</div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-label">F1 Score</div>
+        <div class="metric-value m-f1">{m['f1']:.3f}</div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-label">Precision</div>
+        <div class="metric-value m-pre">{m['precision']:.3f}</div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-label">Recall</div>
+        <div class="metric-value m-rec">{m['recall']:.3f}</div>
+    </div>
+</div>
+""",
         unsafe_allow_html=True,
     )
 
@@ -387,7 +453,7 @@ if m:
 user_text = st.text_area(
     "Headline or article",
     key="news_input",
-    height=120,
+    height=125,
     placeholder=track_cfg["placeholder"],
     label_visibility="collapsed",
 )
@@ -416,21 +482,21 @@ if analyze:
         real_pct = float(probs[1]) * 100
 
         v_cls = "verdict-real" if pred_label == "Real" else "verdict-fake"
-        v_color = "#3fb950" if pred_label == "Real" else "#f85149"
+        v_color = "#22C55E" if pred_label == "Real" else "#F87171"
 
         st.markdown(
             f"""
-            <div class="verdict-box {v_cls}">
-                <div>
-                    <div class="verdict-meta">{selected_track_name} &bull; {selected_model_name}</div>
-                    <div class="verdict-label" style="color:{v_color};">{pred_label} News</div>
-                </div>
-                <div class="verdict-conf">
-                    <div class="verdict-meta">Confidence</div>
-                    <div class="verdict-label" style="color:#f3f4f6;">{conf:.1f}%</div>
-                </div>
-            </div>
-            """,
+<div class="verdict-box {v_cls}">
+    <div>
+        <div class="verdict-meta">{selected_track_name} &bull; {selected_model_name}</div>
+        <div class="verdict-label" style="color:{v_color};">{pred_label} News</div>
+    </div>
+    <div class="verdict-conf">
+        <div class="verdict-meta">Confidence</div>
+        <div class="verdict-label" style="color:#F8FAFC;">{conf:.1f}%</div>
+    </div>
+</div>
+""",
             unsafe_allow_html=True,
         )
 
@@ -465,21 +531,17 @@ if analyze:
         for word, weight in sorted(word_weights, key=lambda x: abs(x[1]), reverse=True):
             pct = min(100, int((abs(weight) / max_w) * 100))
             if weight > 0:
-                color = "#2ea043"
+                color = "#10B981"
                 tag = "REAL"
             else:
-                color = "#da3633"
+                color = "#EF4444"
                 tag = "FAKE"
             rows_html.append(
-                f"""
-                <div class="lime-row">
-                    <div class="lime-word">{html_lib.escape(word)}</div>
-                    <div class="lime-bar-wrap">
-                        <div class="lime-bar" style="width:{pct}%; background:{color};"></div>
-                    </div>
-                    <div class="lime-val" style="color:{color};">{tag} {abs(weight):.3f}</div>
-                </div>
-                """
+                f"<div class='lime-row'>"
+                f"<div class='lime-word'>{html_lib.escape(word)}</div>"
+                f"<div class='lime-bar-wrap'><div class='lime-bar' style='width:{pct}%; background:{color};'></div></div>"
+                f"<div class='lime-val' style='color:{color};'>{tag} {abs(weight):.3f}</div>"
+                f"</div>"
             )
         st.markdown(f"<div class='lime-list'>{''.join(rows_html)}</div>", unsafe_allow_html=True)
         st.caption("Green pushes toward Real; red pushes toward Fake. Based on TF-IDF word patterns, not live fact-checking.")
