@@ -10,201 +10,244 @@ from lime.lime_text import LimeTextExplainer
 from utils import clean_text
 
 st.set_page_config(
-    page_title="VeriNews AI • Fake News Detector",
-    page_icon="🛡️",
+    page_title="Fake News Detector | NLP + LIME",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="collapsed",
 )
 
-# Custom Editorial / Cyber-Verification Theme
+# Clean, restrained editorial theme with mobile-first responsive CSS
 st.markdown(
     """
     <style>
-        /* Subtle dark grid background */
         .stApp {
-            background-color: #070b14;
-            background-image: radial-gradient(rgba(148, 163, 184, 0.12) 1px, transparent 1px);
-            background-size: 22px 22px;
+            background-color: #111318;
+            color: #e5e7eb;
         }
         .block-container {
-            padding-top: 2.2rem;
+            padding-top: 2rem;
             padding-bottom: 3rem;
-            max-width: 1080px;
+            max-width: 860px;
         }
-        /* Sidebar polish */
         section[data-testid="stSidebar"] {
-            background-color: #0b1120;
-            border-right: 1px solid rgba(148, 163, 184, 0.12);
+            background-color: #0d0f13;
+            border-right: 1px solid #232730;
         }
-        /* Brand Top Bar */
-        .brand-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 0.7rem 1.2rem;
-            background: rgba(15, 23, 42, 0.85);
-            border: 1px solid rgba(148, 163, 184, 0.15);
-            border-radius: 12px;
-            margin-bottom: 1.4rem;
-            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-            font-size: 0.78rem;
-            color: #94a3b8;
+        /* Header */
+        .app-header {
+            border-bottom: 1px solid #262b36;
+            padding-bottom: 1rem;
+            margin-bottom: 1.25rem;
         }
-        .brand-dot {
-            display: inline-block;
-            width: 8px;
-            height: 8px;
-            background: #10b981;
-            border-radius: 50%;
-            margin-right: 8px;
-            box-shadow: 0 0 8px #10b981;
+        .app-kicker {
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #9ca3af;
+            margin-bottom: 0.3rem;
         }
-        /* Hero Header */
-        .hero-box {
-            padding: 1.8rem 2rem;
-            border-radius: 16px;
-            background: linear-gradient(135deg, #0f172a 0%, #111827 50%, #06282e 100%);
-            border: 1px solid rgba(16, 185, 129, 0.25);
-            margin-bottom: 1.4rem;
-            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
-        }
-        .hero-title {
-            font-size: 2.3rem;
-            font-weight: 800;
+        .app-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #f9fafb;
             margin: 0;
-            background: linear-gradient(90deg, #f8fafc 0%, #6ee7b7 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
             letter-spacing: -0.02em;
+            line-height: 1.2;
         }
-        .hero-sub {
-            color: #cbd5e1;
-            font-size: 0.98rem;
-            margin-top: 0.45rem;
+        .app-subtitle {
+            font-size: 0.92rem;
+            color: #9ca3af;
+            margin-top: 0.35rem;
             margin-bottom: 0;
         }
-        /* KPI Strip */
-        .kpi-grid {
+        /* Metrics Strip */
+        .metrics-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
-            gap: 12px;
-            margin-bottom: 1.5rem;
+            gap: 10px;
+            margin-bottom: 1.4rem;
         }
-        .kpi-card {
-            background: rgba(15, 23, 42, 0.75);
-            border: 1px solid rgba(148, 163, 184, 0.14);
-            border-radius: 12px;
-            padding: 0.85rem 1rem;
+        .metric-card {
+            background: #171a21;
+            border: 1px solid #262b36;
+            border-radius: 6px;
+            padding: 0.75rem 0.9rem;
         }
-        .kpi-label {
-            font-size: 0.72rem;
+        .metric-label {
+            font-size: 0.7rem;
             text-transform: uppercase;
-            letter-spacing: 0.08em;
-            color: #94a3b8;
+            letter-spacing: 0.06em;
+            color: #8b949e;
         }
-        .kpi-val {
-            font-size: 1.35rem;
-            font-weight: 800;
-            color: #f1f5f9;
+        .metric-value {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #f3f4f6;
             margin-top: 2px;
+            font-variant-numeric: tabular-nums;
         }
-        /* Verdict Card */
+        /* Input Box */
+        .stTextArea textarea {
+            background-color: #171a21 !important;
+            border: 1px solid #2d333f !important;
+            border-radius: 6px !important;
+            color: #f3f4f6 !important;
+            font-size: 0.96rem !important;
+            padding: 12px !important;
+        }
+        .stTextArea textarea:focus {
+            border-color: #6b7280 !important;
+        }
+        /* Buttons */
+        div.stButton > button {
+            border-radius: 6px;
+            font-weight: 500;
+            font-size: 0.88rem;
+            border: 1px solid #2d333f;
+            background-color: #171a21;
+            color: #e5e7eb;
+        }
+        div.stButton > button[kind="primary"] {
+            background-color: #f3f4f6;
+            color: #111318;
+            border: 1px solid #f3f4f6;
+            font-weight: 600;
+        }
+        div.stButton > button[kind="primary"]:hover {
+            background-color: #d1d5db;
+            border-color: #d1d5db;
+            color: #111318;
+        }
+        /* Verdict Box */
         .verdict-box {
-            padding: 1.4rem 1.8rem;
-            border-radius: 14px;
-            margin: 0.8rem 0 1.2rem 0;
+            background: #171a21;
+            border: 1px solid #262b36;
+            border-radius: 6px;
+            padding: 1.1rem 1.25rem;
+            margin: 0.75rem 0 1.1rem 0;
             display: flex;
             justify-content: space-between;
             align-items: center;
-        }
-        .verdict-fake {
-            background: linear-gradient(135deg, rgba(239, 68, 68, 0.18), rgba(127, 29, 29, 0.25));
-            border: 1px solid rgba(239, 68, 68, 0.45);
-            border-left: 6px solid #ef4444;
+            gap: 1rem;
         }
         .verdict-real {
-            background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(6, 78, 59, 0.25));
-            border: 1px solid rgba(16, 185, 129, 0.45);
-            border-left: 6px solid #10b981;
+            border-left: 4px solid #2ea043;
         }
-        .verdict-tag {
-            font-size: 0.75rem;
-            letter-spacing: 0.1em;
+        .verdict-fake {
+            border-left: 4px solid #da3633;
+        }
+        .verdict-meta {
+            font-size: 0.72rem;
             text-transform: uppercase;
-            color: #cbd5e1;
-            font-weight: 600;
+            letter-spacing: 0.06em;
+            color: #8b949e;
         }
-        .verdict-main {
-            font-size: 1.9rem;
-            font-weight: 800;
-            margin: 2px 0 0 0;
+        .verdict-label {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-top: 2px;
         }
-        .verdict-score {
+        .verdict-conf {
             text-align: right;
-            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-variant-numeric: tabular-nums;
         }
-        /* Highlighted Text Box */
+        /* Highlighted Text */
         .hl-box {
-            background: #0f172a;
-            border: 1px solid rgba(148, 163, 184, 0.18);
-            border-radius: 12px;
-            padding: 1rem 1.2rem;
-            line-height: 1.9;
-            font-size: 1.02rem;
-            color: #e2e8f0;
+            background: #171a21;
+            border: 1px solid #262b36;
+            border-radius: 6px;
+            padding: 0.9rem 1.05rem;
+            line-height: 1.85;
+            font-size: 0.96rem;
+            color: #e5e7eb;
             margin-bottom: 1rem;
+            word-wrap: break-word;
         }
-        /* Custom LIME Bars */
+        /* LIME Bars */
+        .lime-list {
+            background: #171a21;
+            border: 1px solid #262b36;
+            border-radius: 6px;
+            padding: 0.85rem 1rem;
+        }
         .lime-row {
             display: flex;
             align-items: center;
+            gap: 10px;
             margin-bottom: 8px;
-            font-size: 0.9rem;
+            font-size: 0.85rem;
+        }
+        .lime-row:last-child {
+            margin-bottom: 0;
         }
         .lime-word {
-            width: 130px;
+            width: 110px;
+            flex-shrink: 0;
             font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-            color: #e2e8f0;
-            font-weight: 600;
+            color: #e5e7eb;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
         .lime-bar-wrap {
             flex: 1;
-            background: rgba(255, 255, 255, 0.06);
-            border-radius: 6px;
-            height: 12px;
+            min-width: 40px;
+            background: #232730;
+            border-radius: 4px;
+            height: 8px;
             overflow: hidden;
-            margin: 0 12px;
         }
         .lime-bar {
             height: 100%;
-            border-radius: 6px;
+            border-radius: 4px;
         }
         .lime-val {
-            width: 75px;
+            width: 82px;
+            flex-shrink: 0;
             text-align: right;
             font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-            font-size: 0.82rem;
+            font-size: 0.78rem;
+            font-variant-numeric: tabular-nums;
         }
-        /* Input & Primary Button */
-        .stTextArea textarea {
-            background-color: #0f172a !important;
-            border: 1px solid rgba(148, 163, 184, 0.25) !important;
-            border-radius: 12px !important;
-            color: #f8fafc !important;
-            font-size: 1rem !important;
-            padding: 14px !important;
+        .section-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #f3f4f6;
+            margin: 1rem 0 0.5rem 0;
         }
-        div.stButton > button[kind="primary"] {
-            background: linear-gradient(90deg, #059669 0%, #10b981 100%);
-            border: none;
-            color: #022c22;
-            font-weight: 800;
-            border-radius: 10px;
-            padding: 0.65rem 1.4rem;
-            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.28);
-        }
-        div.stButton > button {
-            border-radius: 10px;
+        /* Mobile Responsive Adjustments */
+        @media (max-width: 640px) {
+            .block-container {
+                padding-top: 1.2rem;
+                padding-left: 0.9rem;
+                padding-right: 0.9rem;
+            }
+            .app-title {
+                font-size: 1.4rem;
+            }
+            .metrics-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 8px;
+            }
+            .metric-value {
+                font-size: 1.1rem;
+            }
+            .verdict-box {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.4rem;
+            }
+            .verdict-conf {
+                text-align: left;
+            }
+            .lime-word {
+                width: 82px;
+                font-size: 0.78rem;
+            }
+            .lime-val {
+                width: 72px;
+                font-size: 0.72rem;
+            }
         }
     </style>
     """,
@@ -215,25 +258,25 @@ MODELS_DIR = Path("models")
 CLASS_NAMES = ["Fake", "Real"]
 
 TRACKS = {
-    "Track 2: Nigerian News": {
+    "Nigerian News": {
         "metrics_file": MODELS_DIR / "ng_metrics.json",
         "models": {
             "Logistic Regression": ("ng_logreg", MODELS_DIR / "ng_logreg_pipeline.joblib"),
             "Linear SVM": ("ng_linear_svm", MODELS_DIR / "ng_linear_svm_pipeline.joblib"),
         },
-        "placeholder": "Paste a Nigerian news headline or article snippet...",
+        "placeholder": "Paste a Nigerian news headline or short article...",
         "samples": [
             "Government introduces N5,000 fine for speaking pidgin in public",
             "INEC releases official timetable for the 2027 general elections",
         ],
     },
-    "Track 1: Global News (ISOT)": {
+    "Global News (ISOT)": {
         "metrics_file": MODELS_DIR / "metrics.json",
         "models": {
             "Logistic Regression": ("logreg", MODELS_DIR / "logreg_pipeline.joblib"),
             "Linear SVM": ("linear_svm", MODELS_DIR / "linear_svm_pipeline.joblib"),
         },
-        "placeholder": "Paste a global news headline or article snippet...",
+        "placeholder": "Paste a global news headline or short article...",
         "samples": [
             "BREAKING: Secret alien base discovered under the White House lawn",
             "Reuters: Federal Reserve leaves benchmark interest rates unchanged",
@@ -272,16 +315,15 @@ def render_highlighted_text(raw_text: str, weights_dict: dict) -> str:
         key = tok.lower()
         if key in weights_dict:
             w = weights_dict[key]
-            # LIME weights: positive -> Real (index 1), negative -> Fake (index 0)
             if w > 0:
-                bg = "rgba(16, 185, 129, 0.28)"
-                bd = "#10b981"
+                bg = "rgba(46, 160, 67, 0.22)"
+                bd = "#2ea043"
             else:
-                bg = "rgba(239, 68, 68, 0.28)"
-                bd = "#ef4444"
+                bg = "rgba(218, 54, 51, 0.22)"
+                bd = "#da3633"
             out.append(
                 f"<span style='background:{bg}; border-bottom:2px solid {bd}; "
-                f"padding:1px 5px; border-radius:4px; font-weight:600;'>{safe_tok}</span>"
+                f"padding:1px 4px; border-radius:3px;'>{safe_tok}</span>"
             )
         else:
             out.append(safe_tok)
@@ -291,89 +333,75 @@ def render_highlighted_text(raw_text: str, weights_dict: dict) -> str:
 if "news_input" not in st.session_state:
     st.session_state["news_input"] = ""
 
-# Sidebar
-st.sidebar.markdown("## 🎛️ Control Panel")
-selected_track_name = st.sidebar.selectbox("Dataset Track", list(TRACKS.keys()))
-track_cfg = TRACKS[selected_track_name]
+# Clean Header
+st.markdown(
+    """
+    <div class="app-header">
+        <div class="app-kicker">NLP Classification &bull; LIME Interpretability</div>
+        <h1 class="app-title">Fake News Detection System</h1>
+        <p class="app-subtitle">Compare Logistic Regression and Linear SVM predictions on Nigerian and Global news datasets.</p>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
 
-selected_model_name = st.sidebar.selectbox("Classifier", list(track_cfg["models"].keys()))
+# Inline controls (better for mobile than hiding everything in the sidebar)
+c_track, c_model = st.columns(2)
+with c_track:
+    selected_track_name = st.selectbox("Dataset Track", list(TRACKS.keys()))
+track_cfg = TRACKS[selected_track_name]
+with c_model:
+    selected_model_name = st.selectbox("Model", list(track_cfg["models"].keys()))
 metric_key, model_path = track_cfg["models"][selected_model_name]
 
 metrics_data = load_metrics(str(track_cfg["metrics_file"]))
 m = metrics_data.get("models", {}).get(metric_key) if metrics_data else None
 
-st.sidebar.markdown("---")
-st.sidebar.markdown("**Engine:** TF-IDF + Scikit-learn")
-st.sidebar.markdown("**Explainability:** Fast LIME (native UI)")
-if metrics_data:
-    st.sidebar.caption(f"Deduplicated rows: **{metrics_data.get('dataset_rows_after_dedup', 'N/A')}**")
-
-# Top Status Bar
-st.markdown(
-    f"""
-    <div class="brand-bar">
-        <span><span class="brand-dot"></span>VERINEWS AI • ONLINE</span>
-        <span>{selected_track_name.upper()} | {selected_model_name.upper()}</span>
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
-
-# Hero Banner
-st.markdown(
-    """
-    <div class="hero-box">
-        <h1 class="hero-title">Fake News Detection Engine</h1>
-        <p class="hero-sub">Dual-track NLP verification with lightweight, instant LIME word-level attribution.</p>
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
-
-# KPI Strip
+# Compact 4-column desktop / 2x2 mobile metrics strip
 if m:
     st.markdown(
         f"""
-        <div class="kpi-grid">
-            <div class="kpi-card">
-                <div class="kpi-label">Accuracy</div>
-                <div class="kpi-val">{m['accuracy'] * 100:.1f}%</div>
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <div class="metric-label">Accuracy</div>
+                <div class="metric-value">{m['accuracy'] * 100:.1f}%</div>
             </div>
-            <div class="kpi-card">
-                <div class="kpi-label">F1 Score</div>
-                <div class="kpi-val">{m['f1']:.3f}</div>
+            <div class="metric-card">
+                <div class="metric-label">F1 Score</div>
+                <div class="metric-value">{m['f1']:.3f}</div>
             </div>
-            <div class="kpi-card">
-                <div class="kpi-label">Precision</div>
-                <div class="kpi-val">{m['precision']:.3f}</div>
+            <div class="metric-card">
+                <div class="metric-label">Precision</div>
+                <div class="metric-value">{m['precision']:.3f}</div>
             </div>
-            <div class="kpi-card">
-                <div class="kpi-label">Recall</div>
-                <div class="kpi-val">{m['recall']:.3f}</div>
+            <div class="metric-card">
+                <div class="metric-label">Recall</div>
+                <div class="metric-value">{m['recall']:.3f}</div>
             </div>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-# Input Area
+# Input
 user_text = st.text_area(
     "Headline or article",
     key="news_input",
-    height=125,
+    height=120,
     placeholder=track_cfg["placeholder"],
     label_visibility="collapsed",
 )
 
 b1, b2, b3 = st.columns([2, 2, 1])
-b1.button("Sample 1 (Check)", use_container_width=True, on_click=set_sample_text, args=(track_cfg["samples"][0],))
-b2.button("Sample 2 (Check)", use_container_width=True, on_click=set_sample_text, args=(track_cfg["samples"][1],))
+b1.button("Sample 1", use_container_width=True, on_click=set_sample_text, args=(track_cfg["samples"][0],))
+b2.button("Sample 2", use_container_width=True, on_click=set_sample_text, args=(track_cfg["samples"][1],))
 b3.button("Clear", use_container_width=True, on_click=set_sample_text, args=("",))
 
-st.write("")
-if st.button("Analyze Headline", type="primary", use_container_width=True):
+analyze = st.button("Analyze Text", type="primary", use_container_width=True)
+
+if analyze:
     if not user_text.strip():
-        st.warning("Paste a headline or click a sample button first.")
+        st.warning("Enter a headline or select a sample first.")
     elif not model_path.exists():
         st.error(f"Model file not found: `{model_path}`.")
     else:
@@ -388,19 +416,18 @@ if st.button("Analyze Headline", type="primary", use_container_width=True):
         real_pct = float(probs[1]) * 100
 
         v_cls = "verdict-real" if pred_label == "Real" else "verdict-fake"
-        v_color = "#34d399" if pred_label == "Real" else "#f87171"
-        v_icon = "VERIFIED REAL" if pred_label == "Real" else "FLAGGED FAKE"
+        v_color = "#3fb950" if pred_label == "Real" else "#f85149"
 
         st.markdown(
             f"""
             <div class="verdict-box {v_cls}">
                 <div>
-                    <div class="verdict-tag">{selected_model_name} • Prediction</div>
-                    <div class="verdict-main" style="color:{v_color};">{v_icon}</div>
+                    <div class="verdict-meta">{selected_track_name} &bull; {selected_model_name}</div>
+                    <div class="verdict-label" style="color:{v_color};">{pred_label} News</div>
                 </div>
-                <div class="verdict-score">
-                    <div class="verdict-tag">Confidence</div>
-                    <div class="verdict-main" style="color:#f8fafc;">{conf:.1f}%</div>
+                <div class="verdict-conf">
+                    <div class="verdict-meta">Confidence</div>
+                    <div class="verdict-label" style="color:#f3f4f6;">{conf:.1f}%</div>
                 </div>
             </div>
             """,
@@ -409,14 +436,13 @@ if st.button("Analyze Headline", type="primary", use_container_width=True):
 
         p1, p2 = st.columns(2)
         with p1:
-            st.write(f"**Fake Probability:** `{fake_pct:.1f}%`")
+            st.caption(f"Fake: **{fake_pct:.1f}%**")
             st.progress(probs[0])
         with p2:
-            st.write(f"**Real Probability:** `{real_pct:.1f}%`")
+            st.caption(f"Real: **{real_pct:.1f}%**")
             st.progress(probs[1])
 
-        # Fast, crash-free LIME explanation (no heavy JS iframe!)
-        with st.spinner("Computing word-level attribution..."):
+        with st.spinner("Calculating LIME word weights..."):
             explainer = get_explainer()
             exp = explainer.explain_instance(
                 cleaned,
@@ -427,21 +453,22 @@ if st.button("Analyze Headline", type="primary", use_container_width=True):
             word_weights = exp.as_list()
             weights_dict = {w.lower(): val for w, val in word_weights}
 
-        st.markdown("#### Key Words Behind This Verdict (LIME)")
+        st.markdown("<div class='section-title'>Highlighted Text</div>", unsafe_allow_html=True)
         st.markdown(
             f"<div class='hl-box'>{render_highlighted_text(user_text, weights_dict)}</div>",
             unsafe_allow_html=True,
         )
 
+        st.markdown("<div class='section-title'>Word Influence (LIME)</div>", unsafe_allow_html=True)
         max_w = max((abs(v) for _, v in word_weights), default=1.0) or 1.0
         rows_html = []
         for word, weight in sorted(word_weights, key=lambda x: abs(x[1]), reverse=True):
             pct = min(100, int((abs(weight) / max_w) * 100))
             if weight > 0:
-                color = "#10b981"
+                color = "#2ea043"
                 tag = "REAL"
             else:
-                color = "#ef4444"
+                color = "#da3633"
                 tag = "FAKE"
             rows_html.append(
                 f"""
@@ -454,5 +481,11 @@ if st.button("Analyze Headline", type="primary", use_container_width=True):
                 </div>
                 """
             )
-        st.markdown("".join(rows_html), unsafe_allow_html=True)
-        st.caption("Green pushes toward **Real** • Red pushes toward **Fake**. Based on statistical word patterns (TF-IDF), not live fact-checking.")
+        st.markdown(f"<div class='lime-list'>{''.join(rows_html)}</div>", unsafe_allow_html=True)
+        st.caption("Green pushes toward Real; red pushes toward Fake. Based on TF-IDF word patterns, not live fact-checking.")
+
+# Minimal sidebar info
+st.sidebar.markdown("**About**")
+st.sidebar.caption("Dual-track fake news classifier using TF-IDF, Scikit-learn, and LIME explanations.")
+if metrics_data:
+    st.sidebar.caption(f"Deduplicated rows ({selected_track_name}): **{metrics_data.get('dataset_rows_after_dedup', 'N/A')}**")
