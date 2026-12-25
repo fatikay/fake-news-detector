@@ -14,97 +14,109 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# Custom CSS for modern dashboard styling
+# Clean, modern styling with proper top padding for Streamlit Cloud
 st.markdown(
     """
     <style>
-        /* Main container spacing */
         .block-container {
-            padding-top: 1.8rem;
-            padding-bottom: 2.5rem;
-            max-width: 1100px;
+            padding-top: 3.5rem;
+            padding-bottom: 3rem;
+            max-width: 1080px;
         }
-        /* Hero header card */
+        /* Hero Banner */
         .hero-card {
-            background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #0f3460 100%);
+            background: linear-gradient(125deg, #0b1120 0%, #172554 60%, #1e3a8a 100%);
             padding: 2rem 2.2rem;
-            border-radius: 16px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            margin-bottom: 1.5rem;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+            border-radius: 18px;
+            border: 1px solid rgba(96, 165, 250, 0.25);
+            margin-bottom: 1.8rem;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
         }
-        .hero-badge {
+        .hero-pill {
             display: inline-block;
-            background: rgba(56, 189, 248, 0.15);
-            color: #38bdf8;
+            background: rgba(56, 189, 248, 0.14);
+            color: #7dd3fc;
             border: 1px solid rgba(56, 189, 248, 0.35);
             padding: 4px 12px;
             border-radius: 999px;
-            font-size: 0.78rem;
+            font-size: 0.75rem;
             font-weight: 600;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.6px;
             text-transform: uppercase;
-            margin-bottom: 0.8rem;
+            margin-bottom: 0.75rem;
         }
         .hero-title {
             color: #f8fafc;
-            font-size: 2.2rem;
+            font-size: 2.15rem;
             font-weight: 800;
             margin: 0 0 0.4rem 0;
-            line-height: 1.2;
+            letter-spacing: -0.02em;
         }
         .hero-subtitle {
             color: #cbd5e1;
-            font-size: 1rem;
+            font-size: 0.98rem;
             margin: 0;
+            line-height: 1.5;
         }
-        /* Prediction result cards */
-        .result-card {
-            padding: 1.4rem 1.6rem;
+        /* Verdict Cards */
+        .verdict-card {
+            padding: 1.5rem 1.8rem;
             border-radius: 14px;
-            margin: 0.6rem 0 1rem 0;
-            border: 1px solid rgba(255,255,255,0.12);
+            margin: 0.5rem 0 1.2rem 0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
         }
-        .result-real {
-            background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(5, 150, 105, 0.08));
-            border-left: 5px solid #10b981;
+        .verdict-real {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(5, 150, 105, 0.06));
+            border-left: 6px solid #10b981;
         }
-        .result-fake {
-            background: linear-gradient(135deg, rgba(239, 68, 68, 0.18), rgba(185, 28, 28, 0.08));
-            border-left: 5px solid #ef4444;
+        .verdict-fake {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(185, 28, 28, 0.06));
+            border-left: 6px solid #ef4444;
         }
-        .result-label {
-            font-size: 0.82rem;
+        .verdict-meta {
+            font-size: 0.78rem;
             text-transform: uppercase;
-            letter-spacing: 1px;
+            letter-spacing: 0.08em;
             color: #cbd5e1;
-            margin-bottom: 0.2rem;
+            margin-bottom: 0.3rem;
+            font-weight: 600;
         }
-        .result-verdict {
-            font-size: 1.8rem;
+        .verdict-title {
+            font-size: 1.85rem;
             font-weight: 800;
             margin: 0;
         }
-        /* Sidebar metric boxes */
+        /* Sidebar Metric Cards */
         div[data-testid="stMetric"] {
-            background-color: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            padding: 10px 12px;
-            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.045);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            padding: 10px 14px;
+            border-radius: 12px;
         }
-        /* Text area styling */
+        /* Input box */
         .stTextArea textarea {
             border-radius: 12px !important;
-            border: 1px solid rgba(255, 255, 255, 0.15) !important;
-            font-size: 1rem !important;
+            border: 1px solid rgba(148, 163, 184, 0.25) !important;
+            padding: 14px !important;
+            font-size: 0.98rem !important;
+            background-color: #0f172a !important;
         }
-        /* Primary button */
-        div.stButton > button[kind="primary"] {
+        /* Buttons */
+        div.stButton > button {
             border-radius: 10px;
-            font-weight: 700;
-            padding: 0.55rem 1.4rem;
+            font-weight: 600;
+            transition: all 0.15s ease;
+        }
+        div.stButton > button[kind="primary"] {
+            background: linear-gradient(90deg, #2563eb 0%, #3b82f6 100%);
             border: none;
-            box-shadow: 0 4px 14px rgba(239, 68, 68, 0.25);
+            color: white;
+            font-weight: 700;
+            padding: 0.65rem 1.2rem;
+            box-shadow: 0 6px 18px rgba(37, 99, 235, 0.3);
+        }
+        div.stButton > button[kind="primary"]:hover {
+            box-shadow: 0 8px 22px rgba(37, 99, 235, 0.45);
         }
     </style>
     """,
@@ -155,69 +167,84 @@ def load_metrics(path_str: str):
     return None
 
 
-# Hero Banner
-st.markdown(
-    """
-    <div class="hero-card">
-        <div class="hero-badge">NLP • Machine Learning • Explainable AI (LIME)</div>
-        <h1 class="hero-title">🛡️ Fake News Detection System</h1>
-        <p class="hero-subtitle">Analyze Nigerian and Global news headlines in real time with interpretable word-level explanations.</p>
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
+# Callback helper fixes StreamlitWidgetAlreadyInstantiatedError
+def set_sample_text(text: str):
+    st.session_state["news_input"] = text
+
+
+if "news_input" not in st.session_state:
+    st.session_state["news_input"] = ""
 
 # Sidebar Controls
 st.sidebar.markdown("## ⚙️ Configuration")
-selected_track_name = st.sidebar.selectbox("Select Dataset Track", list(TRACKS.keys()))
+selected_track_name = st.sidebar.selectbox("Dataset Track", list(TRACKS.keys()))
 track_cfg = TRACKS[selected_track_name]
 
-selected_model_name = st.sidebar.selectbox("Select Classifier", list(track_cfg["models"].keys()))
+selected_model_name = st.sidebar.selectbox("Classifier", list(track_cfg["models"].keys()))
 metric_key, model_path = track_cfg["models"][selected_model_name]
 
 metrics_data = load_metrics(str(track_cfg["metrics_file"]))
 if metrics_data and metric_key in metrics_data.get("models", {}):
     m = metrics_data["models"][metric_key]
     st.sidebar.markdown("---")
-    st.sidebar.markdown("### 📊 Model Performance (Test Set)")
+    st.sidebar.markdown("### 📊 Test Set Metrics")
     col1, col2 = st.sidebar.columns(2)
     col1.metric("Accuracy", f"{m['accuracy'] * 100:.1f}%")
     col2.metric("F1 Score", f"{m['f1']:.3f}")
     col3, col4 = st.sidebar.columns(2)
     col3.metric("Precision", f"{m['precision']:.3f}")
     col4.metric("Recall", f"{m['recall']:.3f}")
-    st.sidebar.caption(f"Training rows (deduplicated): **{metrics_data.get('dataset_rows_after_dedup', 'N/A')}**")
+    st.sidebar.caption(f"Deduplicated rows: **{metrics_data.get('dataset_rows_after_dedup', 'N/A')}**")
 else:
     st.sidebar.warning("Metrics file not found.")
 
 st.sidebar.markdown("---")
-st.sidebar.caption("Built with Scikit-learn, TF-IDF, LIME & Streamlit.")
+st.sidebar.caption("Scikit-learn • TF-IDF • LIME • Streamlit")
 
-# Session state for sample buttons
-if "news_input" not in st.session_state:
-    st.session_state["news_input"] = ""
+# Hero Header
+st.markdown(
+    """
+    <div class="hero-card">
+        <div class="hero-pill">NLP • Machine Learning • Explainable AI</div>
+        <h1 class="hero-title">🛡️ Fake News Detection System</h1>
+        <p class="hero-subtitle">Real-time classification for Nigerian and Global news headlines with word-level LIME interpretability.</p>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
 
-st.markdown("### 📝 Analyze a Headline or Article")
+# Input Section
+st.markdown("#### 📝 Enter a News Headline or Article")
 user_text = st.text_area(
-    "Enter a news headline or article to analyze:",
+    "News text",
     key="news_input",
-    height=140,
+    height=135,
     placeholder=track_cfg["placeholder"],
     label_visibility="collapsed",
 )
 
-# Quick sample buttons
-s_col1, s_col2, s_col3 = st.columns([2, 2, 1])
-if s_col1.button("Try Sample 1", use_container_width=True):
-    st.session_state["news_input"] = track_cfg["samples"][0]
-    st.rerun()
-if s_col2.button("Try Sample 2", use_container_width=True):
-    st.session_state["news_input"] = track_cfg["samples"][1]
-    st.rerun()
-if s_col3.button("Clear", use_container_width=True):
-    st.session_state["news_input"] = ""
-    st.rerun()
+# Sample buttons using safe on_click callbacks
+b1, b2, b3 = st.columns([2, 2, 1])
+b1.button(
+    "Try Sample 1",
+    use_container_width=True,
+    on_click=set_sample_text,
+    args=(track_cfg["samples"][0],),
+)
+b2.button(
+    "Try Sample 2",
+    use_container_width=True,
+    on_click=set_sample_text,
+    args=(track_cfg["samples"][1],),
+)
+b3.button(
+    "Clear",
+    use_container_width=True,
+    on_click=set_sample_text,
+    args=("",),
+)
 
+st.write("")
 analyze_clicked = st.button("🔍 Analyze News", type="primary", use_container_width=True)
 
 if analyze_clicked:
@@ -240,15 +267,15 @@ if analyze_clicked:
         tab_summary, tab_lime = st.tabs(["📌 Prediction Summary", "🧠 LIME Explanation"])
 
         with tab_summary:
-            card_class = "result-real" if pred_label == "Real" else "result-fake"
+            card_cls = "verdict-real" if pred_label == "Real" else "verdict-fake"
             icon = "✅" if pred_label == "Real" else "🚨"
             color = "#34d399" if pred_label == "Real" else "#f87171"
 
             st.markdown(
                 f"""
-                <div class="result-card {card_class}">
-                    <div class="result-label">Model Verdict • {selected_model_name}</div>
-                    <p class="result-verdict" style="color: {color};">{icon} {pred_label} News ({confidence:.1f}% Confidence)</p>
+                <div class="verdict-card {card_cls}">
+                    <div class="verdict-meta">{selected_track_name} • {selected_model_name}</div>
+                    <p class="verdict-title" style="color: {color};">{icon} {pred_label} News — {confidence:.1f}% Confidence</p>
                 </div>
                 """,
                 unsafe_allow_html=True,
@@ -256,15 +283,15 @@ if analyze_clicked:
 
             p1, p2 = st.columns(2)
             with p1:
-                st.write(f"**Fake Probability:** `{fake_pct:.1f}%`")
+                st.write(f"**Fake News Probability:** `{fake_pct:.1f}%`")
                 st.progress(probs[0])
             with p2:
-                st.write(f"**Real Probability:** `{real_pct:.1f}%`")
+                st.write(f"**Real News Probability:** `{real_pct:.1f}%`")
                 st.progress(probs[1])
 
             st.info(
-                "**Note:** Predictions are based on statistical word patterns (TF-IDF) from the selected training dataset. "
-                "They do not verify real-world facts against live news sources."
+                "**Note:** Predictions rely on statistical word patterns (TF-IDF) learned from the training dataset. "
+                "They do not verify facts against live news sources."
             )
 
         with tab_lime:
@@ -279,6 +306,6 @@ if analyze_clicked:
                 html = exp.as_html()
                 html = (
                     "<div style='background-color: #ffffff; padding: 14px; "
-                    f"border-radius: 10px;'>{html}</div>"
+                    f"border-radius: 12px;'>{html}</div>"
                 )
                 st.iframe(html, height=430)
