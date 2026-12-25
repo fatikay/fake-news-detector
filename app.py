@@ -1,5 +1,6 @@
 import html as html_lib
 import json
+import random
 import re
 from pathlib import Path
 
@@ -15,174 +16,270 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
-# Force consistent dark navy/slate theme (prevents Streamlit Light Mode clashes)
+if "theme_mode" not in st.session_state:
+    st.session_state["theme_mode"] = "Dark"
+
+if "news_input" not in st.session_state:
+    st.session_state["news_input"] = ""
+
+# Define full adaptive palettes for Dark and Light mode
+THEMES = {
+    "Dark": {
+        "scheme": "dark",
+        "bg": "#0F172A",
+        "sidebar_bg": "#0B1120",
+        "card_bg": "#1E293B",
+        "input_bg": "#0B1120",
+        "border": "#334155",
+        "input_border": "#475569",
+        "text_primary": "#F8FAFC",
+        "text_secondary": "#94A3B8",
+        "placeholder": "#64748B",
+        "btn_bg": "#334155",
+        "btn_hover": "#475569",
+        "btn_text": "#F8FAFC",
+        "accent": "#3B82F6",
+        "accent_hover": "#2563EB",
+        "chevron": "#60A5FA",
+        "m_acc": "#60A5FA",
+        "m_f1": "#A78BFA",
+        "m_pre": "#34D399",
+        "m_rec": "#FBBF24",
+        "real_bg": "#052E16",
+        "real_border": "#10B981",
+        "real_text": "#22C55E",
+        "fake_bg": "#450A0A",
+        "fake_border": "#EF4444",
+        "fake_text": "#F87171",
+        "unc_bg": "#451A03",
+        "unc_border": "#F59E0B",
+        "unc_text": "#FBBF24",
+        "verdict_sub": "#CBD5E1",
+        "bar_track": "#0F172A",
+        "hl_real_bg": "rgba(16, 185, 129, 0.22)",
+        "hl_fake_bg": "rgba(239, 68, 68, 0.24)",
+    },
+    "Light": {
+        "scheme": "light",
+        "bg": "#F8FAFC",
+        "sidebar_bg": "#F1F5F9",
+        "card_bg": "#FFFFFF",
+        "input_bg": "#F8FAFC",
+        "border": "#E2E8F0",
+        "input_border": "#CBD5E1",
+        "text_primary": "#0F172A",
+        "text_secondary": "#475569",
+        "placeholder": "#94A3B8",
+        "btn_bg": "#E2E8F0",
+        "btn_hover": "#CBD5E1",
+        "btn_text": "#0F172A",
+        "accent": "#2563EB",
+        "accent_hover": "#1D4ED8",
+        "chevron": "#2563EB",
+        "m_acc": "#2563EB",
+        "m_f1": "#7C3AED",
+        "m_pre": "#059669",
+        "m_rec": "#D97706",
+        "real_bg": "#ECFDF5",
+        "real_border": "#10B981",
+        "real_text": "#047857",
+        "fake_bg": "#FEF2F2",
+        "fake_border": "#EF4444",
+        "fake_text": "#B91C1C",
+        "unc_bg": "#FFFBEB",
+        "unc_border": "#F59E0B",
+        "unc_text": "#B45309",
+        "verdict_sub": "#334155",
+        "bar_track": "#E2E8F0",
+        "hl_real_bg": "rgba(16, 185, 129, 0.18)",
+        "hl_fake_bg": "rgba(239, 68, 68, 0.16)",
+    },
+}
+
+# Top Header + Theme Toggle
+h_left, h_right = st.columns([4, 1.3])
+with h_right:
+    st.selectbox(
+        "Theme",
+        ["Dark", "Light"],
+        key="theme_mode",
+        label_visibility="collapsed",
+    )
+
+t = THEMES[st.session_state["theme_mode"]]
+
+# Inject adaptive CSS for the active theme
 st.markdown(
-    """
+    f"""
 <style>
-    :root {
-        color-scheme: dark;
-    }
-    .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {
-        background-color: #0F172A !important;
-        color: #F8FAFC !important;
-    }
-    section[data-testid="stSidebar"] {
-        background-color: #0B1120 !important;
-        border-right: 1px solid #334155;
-    }
-    .block-container {
-        padding-top: 2rem;
+    :root {{
+        color-scheme: {t['scheme']};
+    }}
+    .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {{
+        background-color: {t['bg']} !important;
+        color: {t['text_primary']} !important;
+    }}
+    section[data-testid="stSidebar"] {{
+        background-color: {t['sidebar_bg']} !important;
+        border-right: 1px solid {t['border']};
+    }}
+    .block-container {{
+        padding-top: 1.8rem;
         padding-bottom: 3rem;
         max-width: 860px;
-    }
+    }}
     /* Header */
-    .app-header {
-        border-bottom: 1px solid #334155;
+    .app-header {{
+        border-bottom: 1px solid {t['border']};
         padding-bottom: 1rem;
         margin-bottom: 1.25rem;
-    }
-    .app-kicker {
+    }}
+    .app-kicker {{
         font-size: 0.72rem;
         font-weight: 600;
         letter-spacing: 0.08em;
         text-transform: uppercase;
-        color: #94A3B8;
+        color: {t['text_secondary']};
         margin-bottom: 0.3rem;
-    }
-    .app-title {
+    }}
+    .app-title {{
         font-size: 1.8rem;
         font-weight: 700;
-        color: #F8FAFC;
+        color: {t['text_primary']};
         margin: 0;
         letter-spacing: -0.02em;
         line-height: 1.2;
-    }
-    .app-subtitle {
+    }}
+    .app-subtitle {{
         font-size: 0.92rem;
-        color: #94A3B8;
+        color: {t['text_secondary']};
         margin-top: 0.35rem;
         margin-bottom: 0;
-    }
+    }}
     /* Labels for selectboxes & text area */
-    label[data-testid="stWidgetLabel"] p {
-        color: #94A3B8 !important;
+    label[data-testid="stWidgetLabel"] p {{
+        color: {t['text_secondary']} !important;
         font-size: 0.82rem !important;
         font-weight: 600 !important;
-    }
+    }}
+    /* General markdown captions/text */
+    [data-testid="stCaptionContainer"] p,
+    .stMarkdown p {{
+        color: {t['text_secondary']};
+    }}
     /* Dropdowns */
-    div[data-baseweb="select"] > div {
-        background-color: #1E293B !important;
-        border: 1px solid #475569 !important;
+    div[data-baseweb="select"] > div {{
+        background-color: {t['card_bg']} !important;
+        border: 1px solid {t['input_border']} !important;
         border-radius: 8px !important;
-        color: #F8FAFC !important;
-    }
+        color: {t['text_primary']} !important;
+    }}
     div[data-baseweb="select"] span,
-    div[data-baseweb="select"] div {
-        color: #F8FAFC !important;
-    }
-    div[data-baseweb="select"] svg {
-        fill: #60A5FA !important;
-        color: #60A5FA !important;
-    }
-    /* Dropdown menu list */
-    ul[role="listbox"] {
-        background-color: #1E293B !important;
-        border: 1px solid #475569 !important;
-    }
-    ul[role="listbox"] li {
-        color: #F8FAFC !important;
-    }
-    ul[role="listbox"] li:hover {
-        background-color: #334155 !important;
-    }
+    div[data-baseweb="select"] div {{
+        color: {t['text_primary']} !important;
+    }}
+    div[data-baseweb="select"] svg {{
+        fill: {t['chevron']} !important;
+        color: {t['chevron']} !important;
+    }}
+    ul[role="listbox"] {{
+        background-color: {t['card_bg']} !important;
+        border: 1px solid {t['input_border']} !important;
+    }}
+    ul[role="listbox"] li {{
+        color: {t['text_primary']} !important;
+    }}
+    ul[role="listbox"] li:hover {{
+        background-color: {t['btn_hover']} !important;
+    }}
     /* Metrics Strip with tinted numbers */
-    .metrics-grid {
+    .metrics-grid {{
         display: grid;
         grid-template-columns: repeat(4, 1fr);
         gap: 10px;
         margin: 1rem 0 1.4rem 0;
-    }
-    .metric-card {
-        background: #1E293B;
-        border: 1px solid #334155;
+    }}
+    .metric-card {{
+        background: {t['card_bg']};
+        border: 1px solid {t['border']};
         border-radius: 8px;
         padding: 0.8rem 0.95rem;
-    }
-    .metric-label {
+    }}
+    .metric-label {{
         font-size: 0.7rem;
         font-weight: 600;
         text-transform: uppercase;
         letter-spacing: 0.06em;
-        color: #94A3B8;
-    }
-    .metric-value {
+        color: {t['text_secondary']};
+    }}
+    .metric-value {{
         font-size: 1.3rem;
         font-weight: 700;
         margin-top: 2px;
         font-variant-numeric: tabular-nums;
-    }
-    .m-acc { color: #60A5FA; }
-    .m-f1  { color: #A78BFA; }
-    .m-pre { color: #34D399; }
-    .m-rec { color: #FBBF24; }
-    /* Text Area (recessed dark input with soft border + blue focus ring) */
-    .stTextArea textarea {
-        background-color: #0B1120 !important;
-        border: 1px solid #475569 !important;
+    }}
+    .m-acc {{ color: {t['m_acc']}; }}
+    .m-f1  {{ color: {t['m_f1']}; }}
+    .m-pre {{ color: {t['m_pre']}; }}
+    .m-rec {{ color: {t['m_rec']}; }}
+    /* Text Area */
+    .stTextArea textarea {{
+        background-color: {t['input_bg']} !important;
+        border: 1px solid {t['input_border']} !important;
         border-radius: 8px !important;
-        color: #F8FAFC !important;
+        color: {t['text_primary']} !important;
         font-size: 0.96rem !important;
         padding: 12px 14px !important;
-        caret-color: #3B82F6 !important;
-    }
-    .stTextArea textarea::placeholder {
-        color: #64748B !important;
-    }
-    .stTextArea textarea:focus {
-        border-color: #3B82F6 !important;
-        box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.35) !important;
+        caret-color: {t['accent']} !important;
+    }}
+    .stTextArea textarea::placeholder {{
+        color: {t['placeholder']} !important;
+    }}
+    .stTextArea textarea:focus {{
+        border-color: {t['accent']} !important;
+        box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.3) !important;
         outline: none !important;
-    }
-    /* Sample Buttons (neutral slate) */
-    div.stButton > button {
+    }}
+    /* Sample Buttons */
+    div.stButton > button {{
         border-radius: 8px;
         font-weight: 600;
         font-size: 0.88rem;
-        border: 1px solid #475569;
-        background-color: #334155;
-        color: #F8FAFC;
+        border: 1px solid {t['input_border']};
+        background-color: {t['btn_bg']};
+        color: {t['btn_text']};
         transition: all 0.15s ease;
-    }
-    div.stButton > button:hover {
-        background-color: #475569;
-        border-color: #64748B;
-        color: #F8FAFC;
-    }
+    }}
+    div.stButton > button:hover {{
+        background-color: {t['btn_hover']};
+        border-color: {t['input_border']};
+        color: {t['btn_text']};
+    }}
     /* Clear Button (subtle red outline) */
-    div[data-testid="stHorizontalBlock"] > div:last-child div.stButton > button {
+    div[data-testid="stHorizontalBlock"] > div:last-child div.stButton > button {{
         background-color: transparent !important;
         border: 1px solid #EF4444 !important;
-        color: #F87171 !important;
-    }
-    div[data-testid="stHorizontalBlock"] > div:last-child div.stButton > button:hover {
-        background-color: rgba(239, 68, 68, 0.15) !important;
-        border-color: #F87171 !important;
-        color: #FCA5A5 !important;
-    }
-    /* Primary Analyze Button (Bright Blue) */
-    div.stButton > button[kind="primary"] {
-        background-color: #3B82F6 !important;
-        color: #F8FAFC !important;
-        border: 1px solid #3B82F6 !important;
+        color: {t['fake_text']} !important;
+    }}
+    div[data-testid="stHorizontalBlock"] > div:last-child div.stButton > button:hover {{
+        background-color: rgba(239, 68, 68, 0.12) !important;
+        border-color: #EF4444 !important;
+    }}
+    /* Primary Analyze Button */
+    div.stButton > button[kind="primary"] {{
+        background-color: {t['accent']} !important;
+        color: #FFFFFF !important;
+        border: 1px solid {t['accent']} !important;
         font-weight: 700 !important;
         margin-top: 0.35rem;
-    }
-    div.stButton > button[kind="primary"]:hover {
-        background-color: #2563EB !important;
-        border-color: #2563EB !important;
-    }
-    /* Verdict Box */
-    .verdict-box {
+    }}
+    div.stButton > button[kind="primary"]:hover {{
+        background-color: {t['accent_hover']} !important;
+        border-color: {t['accent_hover']} !important;
+        color: #FFFFFF !important;
+    }}
+    /* Verdict Boxes */
+    .verdict-box {{
         border-radius: 8px;
         padding: 1.15rem 1.35rem;
         margin: 0.85rem 0 1.1rem 0;
@@ -190,83 +287,93 @@ st.markdown(
         justify-content: space-between;
         align-items: center;
         gap: 1rem;
-    }
-    .verdict-real {
-        background-color: #052E16;
-        border: 1px solid #10B981;
-        border-left: 5px solid #22C55E;
-    }
-    .verdict-fake {
-        background-color: #450A0A;
-        border: 1px solid #EF4444;
-        border-left: 5px solid #EF4444;
-    }
-    .verdict-meta {
+    }}
+    .verdict-real {{
+        background-color: {t['real_bg']};
+        border: 1px solid {t['real_border']};
+        border-left: 5px solid {t['real_border']};
+    }}
+    .verdict-fake {{
+        background-color: {t['fake_bg']};
+        border: 1px solid {t['fake_border']};
+        border-left: 5px solid {t['fake_border']};
+    }}
+    .verdict-uncertain {{
+        background-color: {t['unc_bg']};
+        border: 1px solid {t['unc_border']};
+        border-left: 5px solid {t['unc_border']};
+    }}
+    .verdict-meta {{
         font-size: 0.72rem;
         text-transform: uppercase;
         letter-spacing: 0.06em;
-        color: #CBD5E1;
-    }
-    .verdict-label {
+        color: {t['text_secondary']};
+    }}
+    .verdict-label {{
         font-size: 1.45rem;
         font-weight: 700;
         margin-top: 2px;
-    }
-    .verdict-conf {
+    }}
+    .verdict-sub {{
+        font-size: 0.82rem;
+        color: {t['verdict_sub']};
+        margin-top: 3px;
+    }}
+    .verdict-conf {{
         text-align: right;
         font-variant-numeric: tabular-nums;
-    }
+    }}
     /* Highlighted Text */
-    .hl-box {
-        background: #1E293B;
-        border: 1px solid #334155;
+    .hl-box {{
+        background: {t['card_bg']};
+        border: 1px solid {t['border']};
         border-radius: 8px;
         padding: 0.95rem 1.1rem;
         line-height: 1.85;
         font-size: 0.96rem;
-        color: #F8FAFC;
+        color: {t['text_primary']};
         margin-bottom: 1rem;
         word-wrap: break-word;
-    }
+    }}
     /* LIME Bars */
-    .lime-list {
-        background: #1E293B;
-        border: 1px solid #334155;
+    .lime-list {{
+        background: {t['card_bg']};
+        border: 1px solid {t['border']};
         border-radius: 8px;
         padding: 0.9rem 1rem;
-    }
-    .lime-row {
+    }}
+    .lime-row {{
         display: flex;
         align-items: center;
         gap: 10px;
         margin-bottom: 9px;
         font-size: 0.85rem;
-    }
-    .lime-row:last-child {
+    }}
+    .lime-row:last-child {{
         margin-bottom: 0;
-    }
-    .lime-word {
+    }}
+    .lime-word {{
         width: 112px;
         flex-shrink: 0;
         font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-        color: #F8FAFC;
+        color: {t['text_primary']};
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
-    }
-    .lime-bar-wrap {
+    }}
+    .lime-bar-wrap {{
         flex: 1;
         min-width: 40px;
-        background: #0F172A;
+        background: {t['bar_track']};
         border-radius: 4px;
         height: 9px;
         overflow: hidden;
-    }
-    .lime-bar {
+    }}
+    .lime-bar {{
         height: 100%;
         border-radius: 4px;
-    }
-    .lime-val {
+    }}
+    .lime-val {{
         width: 84px;
         flex-shrink: 0;
         text-align: right;
@@ -274,47 +381,47 @@ st.markdown(
         font-size: 0.78rem;
         font-weight: 600;
         font-variant-numeric: tabular-nums;
-    }
-    .section-title {
+    }}
+    .section-title {{
         font-size: 0.95rem;
         font-weight: 600;
-        color: #F8FAFC;
+        color: {t['text_primary']};
         margin: 1.1rem 0 0.5rem 0;
-    }
+    }}
     /* Mobile Responsive */
-    @media (max-width: 640px) {
-        .block-container {
+    @media (max-width: 640px) {{
+        .block-container {{
             padding-top: 1.2rem;
             padding-left: 0.9rem;
             padding-right: 0.9rem;
-        }
-        .app-title {
+        }}
+        .app-title {{
             font-size: 1.42rem;
-        }
-        .metrics-grid {
+        }}
+        .metrics-grid {{
             grid-template-columns: repeat(2, 1fr);
             gap: 8px;
-        }
-        .metric-value {
+        }}
+        .metric-value {{
             font-size: 1.12rem;
-        }
-        .verdict-box {
+        }}
+        .verdict-box {{
             flex-direction: column;
             align-items: flex-start;
             gap: 0.4rem;
-        }
-        .verdict-conf {
+        }}
+        .verdict-conf {{
             text-align: left;
-        }
-        .lime-word {
+        }}
+        .lime-word {{
             width: 82px;
             font-size: 0.78rem;
-        }
-        .lime-val {
+        }}
+        .lime-val {{
             width: 72px;
             font-size: 0.72rem;
-        }
-    }
+        }}
+    }}
 </style>
 """,
     unsafe_allow_html=True,
@@ -331,9 +438,23 @@ TRACKS = {
             "Linear SVM": ("ng_linear_svm", MODELS_DIR / "ng_linear_svm_pipeline.joblib"),
         },
         "placeholder": "Paste a Nigerian news headline or short article...",
-        "samples": [
+        "samples_fake": [
             "Government introduces N5,000 fine for speaking pidgin in public",
+            "CBN orders all banks to freeze accounts with balance above N500,000 tonight",
+            "INEC announces voters with Android phones will vote via WhatsApp in 2027",
+            "FG declares every Friday a mandatory nationwide public holiday starting next week",
+            "WHO bans paracetamol across Africa claiming it causes memory loss",
+            "NNPC is giving out N50,000 free petrol vouchers to everyone who clicks this link",
+            "NCC orders automatic deletion of all MTN and Airtel SIM cards not re-linked by 6pm",
+        ],
+        "samples_real": [
             "INEC releases official timetable for the 2027 general elections",
+            "Senate passes 2026 appropriation bill after third reading in Abuja",
+            "CBN retains monetary policy rate at latest MPC meeting in Abuja",
+            "Nigeria Customs Service records higher monthly revenue collection at Apapa port",
+            "Lagos State Government opens new Blue Line rail stations to ease commuter traffic",
+            "NBS releases updated inflation and consumer price index data for Q4 2026",
+            "EFCC recovers over N20 billion in forfeited assets following court rulings",
         ],
     },
     "Global News (ISOT)": {
@@ -343,9 +464,17 @@ TRACKS = {
             "Linear SVM": ("linear_svm", MODELS_DIR / "linear_svm_pipeline.joblib"),
         },
         "placeholder": "Paste a global news headline or short article...",
-        "samples": [
+        "samples_fake": [
             "BREAKING: Secret alien base discovered under the White House lawn",
+            "Scientists confirm the moon will turn completely invisible for 15 days next week",
+            "Viral memo claims all smartphones will stop working permanently on Sunday",
+            "Secret treaty reveals all international flights will be free starting Monday",
+        ],
+        "samples_real": [
             "Reuters: Federal Reserve leaves benchmark interest rates unchanged",
+            "United Nations hosts climate summit with delegates from over 150 countries",
+            "European Central Bank reports slower inflation across the eurozone",
+            "World Health Organization publishes updated annual global immunization report",
         ],
     },
 }
@@ -369,8 +498,13 @@ def get_explainer():
     return LimeTextExplainer(class_names=CLASS_NAMES)
 
 
-def set_sample_text(text: str):
-    st.session_state["news_input"] = text
+def set_random_sample(sample_pool: list[str], current_text: str):
+    choices = [s for s in sample_pool if s != current_text]
+    st.session_state["news_input"] = random.choice(choices or sample_pool)
+
+
+def clear_input():
+    st.session_state["news_input"] = ""
 
 
 def render_highlighted_text(raw_text: str, weights_dict: dict) -> str:
@@ -382,10 +516,10 @@ def render_highlighted_text(raw_text: str, weights_dict: dict) -> str:
         if key in weights_dict:
             w = weights_dict[key]
             if w > 0:
-                bg = "rgba(16, 185, 129, 0.22)"
+                bg = t["hl_real_bg"]
                 bd = "#10B981"
             else:
-                bg = "rgba(239, 68, 68, 0.24)"
+                bg = t["hl_fake_bg"]
                 bd = "#EF4444"
             out.append(
                 f"<span style='background:{bg}; border-bottom:2px solid {bd}; "
@@ -396,20 +530,18 @@ def render_highlighted_text(raw_text: str, weights_dict: dict) -> str:
     return "".join(out)
 
 
-if "news_input" not in st.session_state:
-    st.session_state["news_input"] = ""
-
-# Header
-st.markdown(
-    """
+# Render Header inside left column
+with h_left:
+    st.markdown(
+        """
 <div class="app-header">
     <div class="app-kicker">NLP Classification &bull; LIME Interpretability</div>
     <h1 class="app-title">Fake News Detection System</h1>
     <p class="app-subtitle">Compare Logistic Regression and Linear SVM predictions on Nigerian and Global news datasets.</p>
 </div>
 """,
-    unsafe_allow_html=True,
-)
+        unsafe_allow_html=True,
+    )
 
 # Inline controls
 c_track, c_model = st.columns(2)
@@ -459,15 +591,29 @@ user_text = st.text_area(
 )
 
 b1, b2, b3 = st.columns([2, 2, 1])
-b1.button("Sample 1", use_container_width=True, on_click=set_sample_text, args=(track_cfg["samples"][0],))
-b2.button("Sample 2", use_container_width=True, on_click=set_sample_text, args=(track_cfg["samples"][1],))
-b3.button("Clear", use_container_width=True, on_click=set_sample_text, args=("",))
+b1.button(
+    "Random Fake Sample",
+    use_container_width=True,
+    on_click=set_random_sample,
+    args=(track_cfg["samples_fake"], st.session_state["news_input"]),
+)
+b2.button(
+    "Random Real Sample",
+    use_container_width=True,
+    on_click=set_random_sample,
+    args=(track_cfg["samples_real"], st.session_state["news_input"]),
+)
+b3.button(
+    "Clear",
+    use_container_width=True,
+    on_click=clear_input,
+)
 
 analyze = st.button("Analyze Text", type="primary", use_container_width=True)
 
 if analyze:
     if not user_text.strip():
-        st.warning("Enter a headline or select a sample first.")
+        st.warning("Enter a headline or select a random sample first.")
     elif not model_path.exists():
         st.error(f"Model file not found: `{model_path}`.")
     else:
@@ -481,19 +627,33 @@ if analyze:
         fake_pct = float(probs[0]) * 100
         real_pct = float(probs[1]) * 100
 
-        v_cls = "verdict-real" if pred_label == "Real" else "verdict-fake"
-        v_color = "#22C55E" if pred_label == "Real" else "#F87171"
+        if conf < 65.0:
+            v_cls = "verdict-uncertain"
+            v_color = t["unc_text"]
+            v_title = f"Uncertain (Leaning {pred_label})"
+            v_sub = "Low confidence — verify this headline with a trusted news source."
+        elif pred_label == "Real":
+            v_cls = "verdict-real"
+            v_color = t["real_text"]
+            v_title = "Real News"
+            v_sub = "Matches statistical patterns of credible headlines in the dataset."
+        else:
+            v_cls = "verdict-fake"
+            v_color = t["fake_text"]
+            v_title = "Fake News"
+            v_sub = "Matches statistical patterns of misleading headlines in the dataset."
 
         st.markdown(
             f"""
 <div class="verdict-box {v_cls}">
     <div>
         <div class="verdict-meta">{selected_track_name} &bull; {selected_model_name}</div>
-        <div class="verdict-label" style="color:{v_color};">{pred_label} News</div>
+        <div class="verdict-label" style="color:{v_color};">{v_title}</div>
+        <div class="verdict-sub">{v_sub}</div>
     </div>
     <div class="verdict-conf">
         <div class="verdict-meta">Confidence</div>
-        <div class="verdict-label" style="color:#F8FAFC;">{conf:.1f}%</div>
+        <div class="verdict-label" style="color:{t['text_primary']};">{conf:.1f}%</div>
     </div>
 </div>
 """,
