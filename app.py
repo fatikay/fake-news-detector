@@ -11,7 +11,7 @@ from lime.lime_text import LimeTextExplainer
 from utils import clean_text
 
 st.set_page_config(
-    page_title="Fake News Detector | NLP + LIME",
+    page_title="Fake News Detector | Editorial NLP",
     layout="wide",
     initial_sidebar_state="collapsed",
 )
@@ -22,81 +22,75 @@ if "theme_mode" not in st.session_state:
 if "news_input" not in st.session_state:
     st.session_state["news_input"] = ""
 
-# Define full adaptive palettes for Dark and Light mode
+# Luxury Art-Deco Editorial Palettes (Mahogany/Brass Dark & Ivory/Gold Light)
 THEMES = {
     "Dark": {
         "scheme": "dark",
-        "bg": "#0F172A",
-        "sidebar_bg": "#0B1120",
-        "card_bg": "#1E293B",
-        "input_bg": "#0B1120",
-        "border": "#334155",
-        "input_border": "#475569",
-        "text_primary": "#F8FAFC",
-        "text_secondary": "#94A3B8",
-        "placeholder": "#64748B",
-        "btn_bg": "#334155",
-        "btn_hover": "#475569",
-        "btn_text": "#F8FAFC",
-        "accent": "#3B82F6",
-        "accent_hover": "#2563EB",
-        "chevron": "#60A5FA",
-        "m_acc": "#60A5FA",
-        "m_f1": "#A78BFA",
-        "m_pre": "#34D399",
-        "m_rec": "#FBBF24",
-        "real_bg": "#052E16",
+        "bg": "#140D0A",
+        "bg_glow": "radial-gradient(circle at 18% 12%, rgba(212, 175, 55, 0.14), transparent 42%), radial-gradient(circle at 85% 85%, rgba(153, 27, 27, 0.16), transparent 45%)",
+        "sidebar_bg": "#0F0907",
+        "card_bg": "rgba(38, 24, 18, 0.68)",
+        "input_bg": "rgba(18, 11, 8, 0.85)",
+        "border": "rgba(212, 175, 55, 0.28)",
+        "input_border": "rgba(212, 175, 55, 0.35)",
+        "text_primary": "#FAF3E8",
+        "text_secondary": "#CBBBA0",
+        "placeholder": "#8C7B65",
+        "gold": "#D4AF37",
+        "gold_soft": "#E6C767",
+        "btn_bg": "rgba(48, 31, 22, 0.85)",
+        "btn_hover": "rgba(68, 44, 31, 0.95)",
+        "btn_text": "#FAF3E8",
+        "primary_bg": "linear-gradient(135deg, #D4AF37 0%, #B88E1E 100%)",
+        "primary_text": "#1A110C",
+        "real_bg": "rgba(6, 78, 59, 0.55)",
         "real_border": "#10B981",
-        "real_text": "#22C55E",
-        "fake_bg": "#450A0A",
-        "fake_border": "#EF4444",
-        "fake_text": "#F87171",
-        "unc_bg": "#451A03",
-        "unc_border": "#F59E0B",
-        "unc_text": "#FBBF24",
-        "verdict_sub": "#CBD5E1",
-        "bar_track": "#0F172A",
-        "hl_real_bg": "rgba(16, 185, 129, 0.22)",
-        "hl_fake_bg": "rgba(239, 68, 68, 0.24)",
+        "real_text": "#6EE7B7",
+        "fake_bg": "rgba(127, 29, 29, 0.58)",
+        "fake_border": "#DC2626",
+        "fake_text": "#FCA5A5",
+        "unc_bg": "rgba(120, 53, 15, 0.55)",
+        "unc_border": "#D97706",
+        "unc_text": "#FCD34D",
+        "bar_track": "rgba(255, 255, 255, 0.08)",
+        "hl_real_bg": "rgba(16, 185, 129, 0.24)",
+        "hl_fake_bg": "rgba(220, 38, 38, 0.26)",
     },
     "Light": {
         "scheme": "light",
-        "bg": "#F8FAFC",
-        "sidebar_bg": "#F1F5F9",
-        "card_bg": "#FFFFFF",
-        "input_bg": "#F8FAFC",
-        "border": "#E2E8F0",
-        "input_border": "#CBD5E1",
-        "text_primary": "#0F172A",
-        "text_secondary": "#475569",
-        "placeholder": "#94A3B8",
-        "btn_bg": "#E2E8F0",
-        "btn_hover": "#CBD5E1",
-        "btn_text": "#0F172A",
-        "accent": "#2563EB",
-        "accent_hover": "#1D4ED8",
-        "chevron": "#2563EB",
-        "m_acc": "#2563EB",
-        "m_f1": "#7C3AED",
-        "m_pre": "#059669",
-        "m_rec": "#D97706",
-        "real_bg": "#ECFDF5",
-        "real_border": "#10B981",
-        "real_text": "#047857",
-        "fake_bg": "#FEF2F2",
-        "fake_border": "#EF4444",
-        "fake_text": "#B91C1C",
-        "unc_bg": "#FFFBEB",
-        "unc_border": "#F59E0B",
-        "unc_text": "#B45309",
-        "verdict_sub": "#334155",
-        "bar_track": "#E2E8F0",
-        "hl_real_bg": "rgba(16, 185, 129, 0.18)",
-        "hl_fake_bg": "rgba(239, 68, 68, 0.16)",
+        "bg": "#F8F4EC",
+        "bg_glow": "radial-gradient(circle at 18% 12%, rgba(180, 134, 24, 0.10), transparent 42%), radial-gradient(circle at 85% 85%, rgba(153, 27, 27, 0.07), transparent 45%)",
+        "sidebar_bg": "#EFE9DC",
+        "card_bg": "rgba(255, 252, 245, 0.82)",
+        "input_bg": "#FFFFFF",
+        "border": "rgba(161, 122, 34, 0.30)",
+        "input_border": "rgba(161, 122, 34, 0.40)",
+        "text_primary": "#1F1611",
+        "text_secondary": "#5E4E3E",
+        "placeholder": "#9A8B7A",
+        "gold": "#9F7A1C",
+        "gold_soft": "#B58D25",
+        "btn_bg": "#EFE7D6",
+        "btn_hover": "#E4D7BE",
+        "btn_text": "#1F1611",
+        "primary_bg": "linear-gradient(135deg, #B58D25 0%, #8C6A13 100%)",
+        "primary_text": "#FFFFFF",
+        "real_bg": "rgba(236, 253, 245, 0.92)",
+        "real_border": "#059669",
+        "real_text": "#065F46",
+        "fake_bg": "rgba(254, 242, 242, 0.92)",
+        "fake_border": "#B91C1C",
+        "fake_text": "#991B1B",
+        "unc_bg": "rgba(255, 251, 235, 0.92)",
+        "unc_border": "#B45309",
+        "unc_text": "#92400E",
+        "bar_track": "rgba(31, 22, 17, 0.10)",
+        "hl_real_bg": "rgba(16, 185, 129, 0.20)",
+        "hl_fake_bg": "rgba(185, 28, 28, 0.16)",
     },
 }
 
-# Top Header + Theme Toggle
+# Top row: Brand & Theme Toggle
 h_left, h_right = st.columns([4, 1.3])
 with h_right:
     st.selectbox(
@@ -108,61 +102,71 @@ with h_right:
 
 t = THEMES[st.session_state["theme_mode"]]
 
-# Inject adaptive CSS for the active theme
 st.markdown(
     f"""
 <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap');
+
     :root {{
         color-scheme: {t['scheme']};
     }}
     .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {{
         background-color: {t['bg']} !important;
+        background-image: {t['bg_glow']} !important;
         color: {t['text_primary']} !important;
+        font-family: 'Inter', sans-serif;
     }}
     section[data-testid="stSidebar"] {{
         background-color: {t['sidebar_bg']} !important;
         border-right: 1px solid {t['border']};
     }}
     .block-container {{
-        padding-top: 1.8rem;
+        padding-top: 2rem;
         padding-bottom: 3rem;
-        max-width: 860px;
+        max-width: 880px;
     }}
-    /* Header */
-    .app-header {{
-        border-bottom: 1px solid {t['border']};
-        padding-bottom: 1rem;
-        margin-bottom: 1.25rem;
+    /* Glassmorphism Header Card */
+    .hero-card {{
+        background: {t['card_bg']};
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid {t['border']};
+        border-radius: 14px;
+        padding: 1.5rem 1.8rem;
+        margin-bottom: 1.35rem;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
     }}
-    .app-kicker {{
+    .hero-kicker {{
         font-size: 0.72rem;
         font-weight: 600;
-        letter-spacing: 0.08em;
+        letter-spacing: 0.14em;
         text-transform: uppercase;
-        color: {t['text_secondary']};
+        color: {t['gold']};
         margin-bottom: 0.3rem;
     }}
-    .app-title {{
-        font-size: 1.8rem;
+    .hero-title {{
+        font-family: 'Cormorant Garamond', Georgia, serif;
+        font-size: 2.35rem;
         font-weight: 700;
         color: {t['text_primary']};
         margin: 0;
-        letter-spacing: -0.02em;
-        line-height: 1.2;
+        line-height: 1.1;
+        letter-spacing: 0.01em;
     }}
-    .app-subtitle {{
+    .hero-subtitle {{
         font-size: 0.92rem;
         color: {t['text_secondary']};
-        margin-top: 0.35rem;
+        margin-top: 0.4rem;
         margin-bottom: 0;
     }}
-    /* Labels for selectboxes & text area */
+    /* Labels */
     label[data-testid="stWidgetLabel"] p {{
         color: {t['text_secondary']} !important;
-        font-size: 0.82rem !important;
+        font-size: 0.78rem !important;
         font-weight: 600 !important;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
     }}
-    /* General markdown captions/text */
     [data-testid="stCaptionContainer"] p,
     .stMarkdown p {{
         color: {t['text_secondary']};
@@ -170,8 +174,9 @@ st.markdown(
     /* Dropdowns */
     div[data-baseweb="select"] > div {{
         background-color: {t['card_bg']} !important;
+        backdrop-filter: blur(10px);
         border: 1px solid {t['input_border']} !important;
-        border-radius: 8px !important;
+        border-radius: 10px !important;
         color: {t['text_primary']} !important;
     }}
     div[data-baseweb="select"] span,
@@ -179,11 +184,11 @@ st.markdown(
         color: {t['text_primary']} !important;
     }}
     div[data-baseweb="select"] svg {{
-        fill: {t['chevron']} !important;
-        color: {t['chevron']} !important;
+        fill: {t['gold']} !important;
+        color: {t['gold']} !important;
     }}
     ul[role="listbox"] {{
-        background-color: {t['card_bg']} !important;
+        background-color: {t['bg']} !important;
         border: 1px solid {t['input_border']} !important;
     }}
     ul[role="listbox"] li {{
@@ -192,155 +197,157 @@ st.markdown(
     ul[role="listbox"] li:hover {{
         background-color: {t['btn_hover']} !important;
     }}
-    /* Metrics Strip with tinted numbers */
+    /* Glass Metrics Strip */
     .metrics-grid {{
         display: grid;
         grid-template-columns: repeat(4, 1fr);
-        gap: 10px;
-        margin: 1rem 0 1.4rem 0;
+        gap: 12px;
+        margin: 1rem 0 1.35rem 0;
     }}
     .metric-card {{
         background: {t['card_bg']};
+        backdrop-filter: blur(10px);
         border: 1px solid {t['border']};
-        border-radius: 8px;
-        padding: 0.8rem 0.95rem;
+        border-radius: 12px;
+        padding: 0.85rem 1rem;
     }}
     .metric-label {{
-        font-size: 0.7rem;
+        font-size: 0.68rem;
         font-weight: 600;
         text-transform: uppercase;
-        letter-spacing: 0.06em;
+        letter-spacing: 0.1em;
         color: {t['text_secondary']};
     }}
     .metric-value {{
-        font-size: 1.3rem;
+        font-family: 'Cormorant Garamond', Georgia, serif;
+        font-size: 1.7rem;
         font-weight: 700;
+        color: {t['gold_soft']};
+        line-height: 1.2;
         margin-top: 2px;
         font-variant-numeric: tabular-nums;
     }}
-    .m-acc {{ color: {t['m_acc']}; }}
-    .m-f1  {{ color: {t['m_f1']}; }}
-    .m-pre {{ color: {t['m_pre']}; }}
-    .m-rec {{ color: {t['m_rec']}; }}
     /* Text Area */
     .stTextArea textarea {{
         background-color: {t['input_bg']} !important;
         border: 1px solid {t['input_border']} !important;
-        border-radius: 8px !important;
+        border-radius: 12px !important;
         color: {t['text_primary']} !important;
-        font-size: 0.96rem !important;
-        padding: 12px 14px !important;
-        caret-color: {t['accent']} !important;
+        font-size: 0.98rem !important;
+        padding: 14px 16px !important;
+        caret-color: {t['gold']} !important;
     }}
     .stTextArea textarea::placeholder {{
         color: {t['placeholder']} !important;
     }}
     .stTextArea textarea:focus {{
-        border-color: {t['accent']} !important;
-        box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.3) !important;
+        border-color: {t['gold']} !important;
+        box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.28) !important;
         outline: none !important;
     }}
-    /* Sample Buttons */
+    /* Pill Buttons */
     div.stButton > button {{
-        border-radius: 8px;
+        border-radius: 999px;
         font-weight: 600;
-        font-size: 0.88rem;
-        border: 1px solid {t['input_border']};
+        font-size: 0.86rem;
+        letter-spacing: 0.02em;
+        border: 1px solid {t['border']};
         background-color: {t['btn_bg']};
         color: {t['btn_text']};
-        transition: all 0.15s ease;
+        padding: 0.5rem 1.1rem;
+        transition: all 0.2s ease;
     }}
     div.stButton > button:hover {{
         background-color: {t['btn_hover']};
-        border-color: {t['input_border']};
-        color: {t['btn_text']};
+        border-color: {t['gold']};
+        color: {t['text_primary']};
     }}
-    /* Clear Button (subtle red outline) */
+    /* Clear Button (Ruby outline) */
     div[data-testid="stHorizontalBlock"] > div:last-child div.stButton > button {{
         background-color: transparent !important;
-        border: 1px solid #EF4444 !important;
+        border: 1px solid rgba(220, 38, 38, 0.65) !important;
         color: {t['fake_text']} !important;
     }}
     div[data-testid="stHorizontalBlock"] > div:last-child div.stButton > button:hover {{
-        background-color: rgba(239, 68, 68, 0.12) !important;
-        border-color: #EF4444 !important;
+        background-color: rgba(220, 38, 38, 0.14) !important;
+        border-color: #DC2626 !important;
     }}
-    /* Primary Analyze Button */
+    /* Primary Analyze Button (Burnished Gold) */
     div.stButton > button[kind="primary"] {{
-        background-color: {t['accent']} !important;
-        color: #FFFFFF !important;
-        border: 1px solid {t['accent']} !important;
+        background: {t['primary_bg']} !important;
+        color: {t['primary_text']} !important;
+        border: none !important;
         font-weight: 700 !important;
-        margin-top: 0.35rem;
+        margin-top: 0.4rem;
+        padding: 0.65rem 1.4rem !important;
+        box-shadow: 0 6px 20px rgba(212, 175, 55, 0.28);
     }}
     div.stButton > button[kind="primary"]:hover {{
-        background-color: {t['accent_hover']} !important;
-        border-color: {t['accent_hover']} !important;
-        color: #FFFFFF !important;
+        opacity: 0.94;
     }}
-    /* Verdict Boxes */
+    /* Frosted Verdict Card */
     .verdict-box {{
-        border-radius: 8px;
-        padding: 1.15rem 1.35rem;
-        margin: 0.85rem 0 1.1rem 0;
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-radius: 14px;
+        padding: 1.25rem 1.5rem;
+        margin: 0.9rem 0 1.15rem 0;
         display: flex;
         justify-content: space-between;
         align-items: center;
         gap: 1rem;
     }}
     .verdict-real {{
-        background-color: {t['real_bg']};
+        background: {t['real_bg']};
         border: 1px solid {t['real_border']};
         border-left: 5px solid {t['real_border']};
     }}
     .verdict-fake {{
-        background-color: {t['fake_bg']};
+        background: {t['fake_bg']};
         border: 1px solid {t['fake_border']};
         border-left: 5px solid {t['fake_border']};
     }}
     .verdict-uncertain {{
-        background-color: {t['unc_bg']};
+        background: {t['unc_bg']};
         border: 1px solid {t['unc_border']};
         border-left: 5px solid {t['unc_border']};
     }}
     .verdict-meta {{
-        font-size: 0.72rem;
+        font-size: 0.7rem;
         text-transform: uppercase;
-        letter-spacing: 0.06em;
+        letter-spacing: 0.1em;
         color: {t['text_secondary']};
     }}
     .verdict-label {{
-        font-size: 1.45rem;
+        font-family: 'Cormorant Garamond', Georgia, serif;
+        font-size: 1.95rem;
         font-weight: 700;
+        line-height: 1.15;
         margin-top: 2px;
     }}
     .verdict-sub {{
-        font-size: 0.82rem;
-        color: {t['verdict_sub']};
-        margin-top: 3px;
+        font-size: 0.83rem;
+        color: {t['text_secondary']};
+        margin-top: 4px;
     }}
     .verdict-conf {{
         text-align: right;
         font-variant-numeric: tabular-nums;
     }}
-    /* Highlighted Text */
-    .hl-box {{
+    /* Highlighted Text & LIME Panel */
+    .hl-box, .lime-list {{
         background: {t['card_bg']};
+        backdrop-filter: blur(10px);
         border: 1px solid {t['border']};
-        border-radius: 8px;
-        padding: 0.95rem 1.1rem;
-        line-height: 1.85;
+        border-radius: 12px;
+        padding: 1rem 1.2rem;
+        margin-bottom: 1rem;
+    }}
+    .hl-box {{
+        line-height: 1.9;
         font-size: 0.96rem;
         color: {t['text_primary']};
-        margin-bottom: 1rem;
         word-wrap: break-word;
-    }}
-    /* LIME Bars */
-    .lime-list {{
-        background: {t['card_bg']};
-        border: 1px solid {t['border']};
-        border-radius: 8px;
-        padding: 0.9rem 1rem;
     }}
     .lime-row {{
         display: flex;
@@ -365,13 +372,13 @@ st.markdown(
         flex: 1;
         min-width: 40px;
         background: {t['bar_track']};
-        border-radius: 4px;
+        border-radius: 999px;
         height: 9px;
         overflow: hidden;
     }}
     .lime-bar {{
         height: 100%;
-        border-radius: 4px;
+        border-radius: 999px;
     }}
     .lime-val {{
         width: 84px;
@@ -383,8 +390,9 @@ st.markdown(
         font-variant-numeric: tabular-nums;
     }}
     .section-title {{
-        font-size: 0.95rem;
-        font-weight: 600;
+        font-family: 'Cormorant Garamond', Georgia, serif;
+        font-size: 1.3rem;
+        font-weight: 700;
         color: {t['text_primary']};
         margin: 1.1rem 0 0.5rem 0;
     }}
@@ -395,20 +403,20 @@ st.markdown(
             padding-left: 0.9rem;
             padding-right: 0.9rem;
         }}
-        .app-title {{
-            font-size: 1.42rem;
+        .hero-title {{
+            font-size: 1.85rem;
         }}
         .metrics-grid {{
             grid-template-columns: repeat(2, 1fr);
             gap: 8px;
         }}
         .metric-value {{
-            font-size: 1.12rem;
+            font-size: 1.45rem;
         }}
         .verdict-box {{
             flex-direction: column;
             align-items: flex-start;
-            gap: 0.4rem;
+            gap: 0.45rem;
         }}
         .verdict-conf {{
             text-align: left;
@@ -438,22 +446,21 @@ TRACKS = {
             "Linear SVM": ("ng_linear_svm", MODELS_DIR / "ng_linear_svm_pipeline.joblib"),
         },
         "placeholder": "Paste a Nigerian news headline or short article...",
-        "samples_fake": [
+        # Combined pool — user gets a blind random sample without knowing if it's real or fake
+        "samples": [
             "Government introduces N5,000 fine for speaking pidgin in public",
-            "CBN orders all banks to freeze accounts with balance above N500,000 tonight",
-            "INEC announces voters with Android phones will vote via WhatsApp in 2027",
-            "FG declares every Friday a mandatory nationwide public holiday starting next week",
-            "WHO bans paracetamol across Africa claiming it causes memory loss",
-            "NNPC is giving out N50,000 free petrol vouchers to everyone who clicks this link",
-            "NCC orders automatic deletion of all MTN and Airtel SIM cards not re-linked by 6pm",
-        ],
-        "samples_real": [
             "INEC releases official timetable for the 2027 general elections",
+            "CBN orders all banks to freeze accounts with balance above N500,000 tonight",
             "Senate passes 2026 appropriation bill after third reading in Abuja",
+            "INEC announces voters with Android phones will vote via WhatsApp in 2027",
             "CBN retains monetary policy rate at latest MPC meeting in Abuja",
+            "FG declares every Friday a mandatory nationwide public holiday starting next week",
             "Nigeria Customs Service records higher monthly revenue collection at Apapa port",
+            "WHO bans paracetamol across Africa claiming it causes memory loss",
             "Lagos State Government opens new Blue Line rail stations to ease commuter traffic",
+            "NNPC is giving out N50,000 free petrol vouchers to everyone who clicks this link",
             "NBS releases updated inflation and consumer price index data for Q4 2026",
+            "NCC orders automatic deletion of all MTN and Airtel SIM cards not re-linked by 6pm",
             "EFCC recovers over N20 billion in forfeited assets following court rulings",
         ],
     },
@@ -464,16 +471,14 @@ TRACKS = {
             "Linear SVM": ("linear_svm", MODELS_DIR / "linear_svm_pipeline.joblib"),
         },
         "placeholder": "Paste a global news headline or short article...",
-        "samples_fake": [
+        "samples": [
             "BREAKING: Secret alien base discovered under the White House lawn",
-            "Scientists confirm the moon will turn completely invisible for 15 days next week",
-            "Viral memo claims all smartphones will stop working permanently on Sunday",
-            "Secret treaty reveals all international flights will be free starting Monday",
-        ],
-        "samples_real": [
             "Reuters: Federal Reserve leaves benchmark interest rates unchanged",
+            "Scientists confirm the moon will turn completely invisible for 15 days next week",
             "United Nations hosts climate summit with delegates from over 150 countries",
+            "Viral memo claims all smartphones will stop working permanently on Sunday",
             "European Central Bank reports slower inflation across the eurozone",
+            "Secret treaty reveals all international flights will be free starting Monday",
             "World Health Organization publishes updated annual global immunization report",
         ],
     },
@@ -520,30 +525,30 @@ def render_highlighted_text(raw_text: str, weights_dict: dict) -> str:
                 bd = "#10B981"
             else:
                 bg = t["hl_fake_bg"]
-                bd = "#EF4444"
+                bd = "#DC2626"
             out.append(
                 f"<span style='background:{bg}; border-bottom:2px solid {bd}; "
-                f"padding:1px 4px; border-radius:3px;'>{safe_tok}</span>"
+                f"padding:1px 5px; border-radius:4px;'>{safe_tok}</span>"
             )
         else:
             out.append(safe_tok)
     return "".join(out)
 
 
-# Render Header inside left column
+# Hero Card
 with h_left:
     st.markdown(
         """
-<div class="app-header">
-    <div class="app-kicker">NLP Classification &bull; LIME Interpretability</div>
-    <h1 class="app-title">Fake News Detection System</h1>
-    <p class="app-subtitle">Compare Logistic Regression and Linear SVM predictions on Nigerian and Global news datasets.</p>
+<div class="hero-card">
+    <div class="hero-kicker">Editorial NLP &bull; LIME Verification</div>
+    <h1 class="hero-title">Fake News Detection System</h1>
+    <p class="hero-subtitle">Analyze Nigerian and Global news headlines with calibrated machine learning and word-level attribution.</p>
 </div>
 """,
         unsafe_allow_html=True,
     )
 
-# Inline controls
+# Inline Controls
 c_track, c_model = st.columns(2)
 with c_track:
     selected_track_name = st.selectbox("Dataset Track", list(TRACKS.keys()))
@@ -555,33 +560,33 @@ metric_key, model_path = track_cfg["models"][selected_model_name]
 metrics_data = load_metrics(str(track_cfg["metrics_file"]))
 m = metrics_data.get("models", {}).get(metric_key) if metrics_data else None
 
-# Tinted 4-column desktop / 2x2 mobile metrics strip
+# Glass Metrics Strip
 if m:
     st.markdown(
         f"""
 <div class="metrics-grid">
     <div class="metric-card">
         <div class="metric-label">Accuracy</div>
-        <div class="metric-value m-acc">{m['accuracy'] * 100:.1f}%</div>
+        <div class="metric-value">{m['accuracy'] * 100:.1f}%</div>
     </div>
     <div class="metric-card">
         <div class="metric-label">F1 Score</div>
-        <div class="metric-value m-f1">{m['f1']:.3f}</div>
+        <div class="metric-value">{m['f1']:.3f}</div>
     </div>
     <div class="metric-card">
         <div class="metric-label">Precision</div>
-        <div class="metric-value m-pre">{m['precision']:.3f}</div>
+        <div class="metric-value">{m['precision']:.3f}</div>
     </div>
     <div class="metric-card">
         <div class="metric-label">Recall</div>
-        <div class="metric-value m-rec">{m['recall']:.3f}</div>
+        <div class="metric-value">{m['recall']:.3f}</div>
     </div>
 </div>
 """,
         unsafe_allow_html=True,
     )
 
-# Input
+# Text Input
 user_text = st.text_area(
     "Headline or article",
     key="news_input",
@@ -590,30 +595,25 @@ user_text = st.text_area(
     label_visibility="collapsed",
 )
 
-b1, b2, b3 = st.columns([2, 2, 1])
+# Single Blind Random Sample + Clear
+b1, b2 = st.columns([3, 1])
 b1.button(
-    "Random Fake Sample",
+    "Load Random Sample",
     use_container_width=True,
     on_click=set_random_sample,
-    args=(track_cfg["samples_fake"], st.session_state["news_input"]),
+    args=(track_cfg["samples"], st.session_state["news_input"]),
 )
 b2.button(
-    "Random Real Sample",
-    use_container_width=True,
-    on_click=set_random_sample,
-    args=(track_cfg["samples_real"], st.session_state["news_input"]),
-)
-b3.button(
     "Clear",
     use_container_width=True,
     on_click=clear_input,
 )
 
-analyze = st.button("Analyze Text", type="primary", use_container_width=True)
+analyze = st.button("Analyze Headline", type="primary", use_container_width=True)
 
 if analyze:
     if not user_text.strip():
-        st.warning("Enter a headline or select a random sample first.")
+        st.warning("Enter a headline or load a random sample first.")
     elif not model_path.exists():
         st.error(f"Model file not found: `{model_path}`.")
     else:
@@ -694,7 +694,7 @@ if analyze:
                 color = "#10B981"
                 tag = "REAL"
             else:
-                color = "#EF4444"
+                color = "#DC2626"
                 tag = "FAKE"
             rows_html.append(
                 f"<div class='lime-row'>"
@@ -706,7 +706,6 @@ if analyze:
         st.markdown(f"<div class='lime-list'>{''.join(rows_html)}</div>", unsafe_allow_html=True)
         st.caption("Green pushes toward Real; red pushes toward Fake. Based on TF-IDF word patterns, not live fact-checking.")
 
-# Minimal sidebar info
 st.sidebar.markdown("**About**")
 st.sidebar.caption("Dual-track fake news classifier using TF-IDF, Scikit-learn, and LIME explanations.")
 if metrics_data:
