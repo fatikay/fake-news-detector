@@ -16,277 +16,267 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
-if "theme_mode" not in st.session_state:
-    st.session_state["theme_mode"] = "Dark"
-
 if "news_input" not in st.session_state:
     st.session_state["news_input"] = ""
 
-# Luxury Art-Deco Editorial Palettes (Mahogany/Brass Dark & Ivory/Gold Light)
-THEMES = {
-    "Dark": {
-        "scheme": "dark",
-        "bg": "#140D0A",
-        "bg_glow": "radial-gradient(circle at 18% 12%, rgba(212, 175, 55, 0.14), transparent 42%), radial-gradient(circle at 85% 85%, rgba(153, 27, 27, 0.16), transparent 45%)",
-        "sidebar_bg": "#0F0907",
-        "card_bg": "rgba(38, 24, 18, 0.68)",
-        "input_bg": "rgba(18, 11, 8, 0.85)",
-        "border": "rgba(212, 175, 55, 0.28)",
-        "input_border": "rgba(212, 175, 55, 0.35)",
-        "text_primary": "#FAF3E8",
-        "text_secondary": "#CBBBA0",
-        "placeholder": "#8C7B65",
-        "gold": "#D4AF37",
-        "gold_soft": "#E6C767",
-        "btn_bg": "rgba(48, 31, 22, 0.85)",
-        "btn_hover": "rgba(68, 44, 31, 0.95)",
-        "btn_text": "#FAF3E8",
-        "primary_bg": "linear-gradient(135deg, #D4AF37 0%, #B88E1E 100%)",
-        "primary_text": "#1A110C",
-        "real_bg": "rgba(6, 78, 59, 0.55)",
-        "real_border": "#10B981",
-        "real_text": "#6EE7B7",
-        "fake_bg": "rgba(127, 29, 29, 0.58)",
-        "fake_border": "#DC2626",
-        "fake_text": "#FCA5A5",
-        "unc_bg": "rgba(120, 53, 15, 0.55)",
-        "unc_border": "#D97706",
-        "unc_text": "#FCD34D",
-        "bar_track": "rgba(255, 255, 255, 0.08)",
-        "hl_real_bg": "rgba(16, 185, 129, 0.24)",
-        "hl_fake_bg": "rgba(220, 38, 38, 0.26)",
-    },
-    "Light": {
-        "scheme": "light",
-        "bg": "#F8F4EC",
-        "bg_glow": "radial-gradient(circle at 18% 12%, rgba(180, 134, 24, 0.10), transparent 42%), radial-gradient(circle at 85% 85%, rgba(153, 27, 27, 0.07), transparent 45%)",
-        "sidebar_bg": "#EFE9DC",
-        "card_bg": "rgba(255, 252, 245, 0.82)",
-        "input_bg": "#FFFFFF",
-        "border": "rgba(161, 122, 34, 0.30)",
-        "input_border": "rgba(161, 122, 34, 0.40)",
-        "text_primary": "#1F1611",
-        "text_secondary": "#5E4E3E",
-        "placeholder": "#9A8B7A",
-        "gold": "#9F7A1C",
-        "gold_soft": "#B58D25",
-        "btn_bg": "#EFE7D6",
-        "btn_hover": "#E4D7BE",
-        "btn_text": "#1F1611",
-        "primary_bg": "linear-gradient(135deg, #B58D25 0%, #8C6A13 100%)",
-        "primary_text": "#FFFFFF",
-        "real_bg": "rgba(236, 253, 245, 0.92)",
-        "real_border": "#059669",
-        "real_text": "#065F46",
-        "fake_bg": "rgba(254, 242, 242, 0.92)",
-        "fake_border": "#B91C1C",
-        "fake_text": "#991B1B",
-        "unc_bg": "rgba(255, 251, 235, 0.92)",
-        "unc_border": "#B45309",
-        "unc_text": "#92400E",
-        "bar_track": "rgba(31, 22, 17, 0.10)",
-        "hl_real_bg": "rgba(16, 185, 129, 0.20)",
-        "hl_fake_bg": "rgba(185, 28, 28, 0.16)",
-    },
-}
-
-# Top row: Brand & Theme Toggle
-h_left, h_right = st.columns([4, 1.3])
-with h_right:
-    st.selectbox(
-        "Theme",
-        ["Dark", "Light"],
-        key="theme_mode",
-        label_visibility="collapsed",
-    )
-
-t = THEMES[st.session_state["theme_mode"]]
-
+# Pure CSS adaptive theme — automatically follows device / browser Dark & Light mode
 st.markdown(
-    f"""
+    """
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap');
 
-    :root {{
-        color-scheme: {t['scheme']};
-    }}
-    .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {{
-        background-color: {t['bg']} !important;
-        background-image: {t['bg_glow']} !important;
-        color: {t['text_primary']} !important;
+    /* Default: Dark Mode (Mahogany & Brass) */
+    :root {
+        color-scheme: dark;
+        --bg: #140D0A;
+        --bg-glow: radial-gradient(circle at 18% 12%, rgba(212, 175, 55, 0.14), transparent 42%),
+                   radial-gradient(circle at 85% 85%, rgba(153, 27, 27, 0.16), transparent 45%);
+        --sidebar-bg: #0F0907;
+        --card-bg: rgba(38, 24, 18, 0.72);
+        --input-bg: rgba(18, 11, 8, 0.85);
+        --border: rgba(212, 175, 55, 0.28);
+        --input-border: rgba(212, 175, 55, 0.35);
+        --text-primary: #FAF3E8;
+        --text-secondary: #CBBBA0;
+        --placeholder: #8C7B65;
+        --gold: #D4AF37;
+        --gold-soft: #E6C767;
+        --btn-bg: rgba(48, 31, 22, 0.85);
+        --btn-hover: rgba(68, 44, 31, 0.95);
+        --btn-text: #FAF3E8;
+        --primary-bg: linear-gradient(135deg, #D4AF37 0%, #B88E1E 100%);
+        --primary-text: #1A110C;
+        --real-bg: rgba(6, 78, 59, 0.55);
+        --real-border: #10B981;
+        --real-text: #6EE7B7;
+        --fake-bg: rgba(127, 29, 29, 0.58);
+        --fake-border: #DC2626;
+        --fake-text: #FCA5A5;
+        --unc-bg: rgba(120, 53, 15, 0.55);
+        --unc-border: #D97706;
+        --unc-text: #FCD34D;
+        --bar-track: rgba(255, 255, 255, 0.08);
+        --hl-real-bg: rgba(16, 185, 129, 0.24);
+        --hl-fake-bg: rgba(220, 38, 38, 0.26);
+        --card-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    }
+
+    /* Automatic Light Mode (Ivory & Burnished Gold) */
+    @media (prefers-color-scheme: light) {
+        :root {
+            color-scheme: light;
+            --bg: #F8F4EC;
+            --bg-glow: radial-gradient(circle at 18% 12%, rgba(180, 134, 24, 0.10), transparent 42%),
+                       radial-gradient(circle at 85% 85%, rgba(153, 27, 27, 0.06), transparent 45%);
+            --sidebar-bg: #EFE9DC;
+            --card-bg: rgba(255, 252, 245, 0.88);
+            --input-bg: #FFFFFF;
+            --border: rgba(161, 122, 34, 0.30);
+            --input-border: rgba(161, 122, 34, 0.40);
+            --text-primary: #1F1611;
+            --text-secondary: #5E4E3E;
+            --placeholder: #9A8B7A;
+            --gold: #9F7A1C;
+            --gold-soft: #B58D25;
+            --btn-bg: #EFE7D6;
+            --btn-hover: #E4D7BE;
+            --btn-text: #1F1611;
+            --primary-bg: linear-gradient(135deg, #B58D25 0%, #8C6A13 100%);
+            --primary-text: #FFFFFF;
+            --real-bg: rgba(236, 253, 245, 0.94);
+            --real-border: #059669;
+            --real-text: #065F46;
+            --fake-bg: rgba(254, 242, 242, 0.94);
+            --fake-border: #B91C1C;
+            --fake-text: #991B1B;
+            --unc-bg: rgba(255, 251, 235, 0.94);
+            --unc-border: #B45309;
+            --unc-text: #92400E;
+            --bar-track: rgba(31, 22, 17, 0.10);
+            --hl-real-bg: rgba(16, 185, 129, 0.20);
+            --hl-fake-bg: rgba(185, 28, 28, 0.16);
+            --card-shadow: 0 8px 24px rgba(31, 22, 17, 0.08);
+        }
+    }
+
+    .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {
+        background-color: var(--bg) !important;
+        background-image: var(--bg-glow) !important;
+        color: var(--text-primary) !important;
         font-family: 'Inter', sans-serif;
-    }}
-    section[data-testid="stSidebar"] {{
-        background-color: {t['sidebar_bg']} !important;
-        border-right: 1px solid {t['border']};
-    }}
-    .block-container {{
-        padding-top: 2rem;
-        padding-bottom: 3rem;
+    }
+    section[data-testid="stSidebar"] {
+        background-color: var(--sidebar-bg) !important;
+        border-right: 1px solid var(--border);
+    }
+    .block-container {
+        padding-top: 3.75rem !important;
+        padding-bottom: 3rem !important;
         max-width: 880px;
-    }}
-    /* Glassmorphism Header Card */
-    .hero-card {{
-        background: {t['card_bg']};
+    }
+    /* Full-Width Glassmorphism Hero Card */
+    .hero-card {
+        background: var(--card-bg);
         backdrop-filter: blur(12px);
         -webkit-backdrop-filter: blur(12px);
-        border: 1px solid {t['border']};
+        border: 1px solid var(--border);
         border-radius: 14px;
-        padding: 1.5rem 1.8rem;
-        margin-bottom: 1.35rem;
-        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
-    }}
-    .hero-kicker {{
+        padding: 1.75rem 2rem;
+        margin-top: 0.5rem;
+        margin-bottom: 1.4rem;
+        box-shadow: var(--card-shadow);
+    }
+    .hero-kicker {
         font-size: 0.72rem;
         font-weight: 600;
         letter-spacing: 0.14em;
         text-transform: uppercase;
-        color: {t['gold']};
-        margin-bottom: 0.3rem;
-    }}
-    .hero-title {{
+        color: var(--gold);
+        margin-bottom: 0.45rem;
+    }
+    .hero-title {
         font-family: 'Cormorant Garamond', Georgia, serif;
-        font-size: 2.35rem;
+        font-size: 2.5rem;
         font-weight: 700;
-        color: {t['text_primary']};
+        color: var(--text-primary);
         margin: 0;
-        line-height: 1.1;
+        line-height: 1.12;
         letter-spacing: 0.01em;
-    }}
-    .hero-subtitle {{
-        font-size: 0.92rem;
-        color: {t['text_secondary']};
-        margin-top: 0.4rem;
+    }
+    .hero-subtitle {
+        font-size: 0.94rem;
+        color: var(--text-secondary);
+        margin-top: 0.5rem;
         margin-bottom: 0;
-    }}
+    }
     /* Labels */
-    label[data-testid="stWidgetLabel"] p {{
-        color: {t['text_secondary']} !important;
+    label[data-testid="stWidgetLabel"] p {
+        color: var(--text-secondary) !important;
         font-size: 0.78rem !important;
         font-weight: 600 !important;
         letter-spacing: 0.06em;
         text-transform: uppercase;
-    }}
+    }
     [data-testid="stCaptionContainer"] p,
-    .stMarkdown p {{
-        color: {t['text_secondary']};
-    }}
+    .stMarkdown p {
+        color: var(--text-secondary);
+    }
     /* Dropdowns */
-    div[data-baseweb="select"] > div {{
-        background-color: {t['card_bg']} !important;
+    div[data-baseweb="select"] > div {
+        background-color: var(--card-bg) !important;
         backdrop-filter: blur(10px);
-        border: 1px solid {t['input_border']} !important;
+        border: 1px solid var(--input-border) !important;
         border-radius: 10px !important;
-        color: {t['text_primary']} !important;
-    }}
+        color: var(--text-primary) !important;
+    }
     div[data-baseweb="select"] span,
-    div[data-baseweb="select"] div {{
-        color: {t['text_primary']} !important;
-    }}
-    div[data-baseweb="select"] svg {{
-        fill: {t['gold']} !important;
-        color: {t['gold']} !important;
-    }}
-    ul[role="listbox"] {{
-        background-color: {t['bg']} !important;
-        border: 1px solid {t['input_border']} !important;
-    }}
-    ul[role="listbox"] li {{
-        color: {t['text_primary']} !important;
-    }}
-    ul[role="listbox"] li:hover {{
-        background-color: {t['btn_hover']} !important;
-    }}
+    div[data-baseweb="select"] div {
+        color: var(--text-primary) !important;
+    }
+    div[data-baseweb="select"] svg {
+        fill: var(--gold) !important;
+        color: var(--gold) !important;
+    }
+    ul[role="listbox"] {
+        background-color: var(--bg) !important;
+        border: 1px solid var(--input-border) !important;
+    }
+    ul[role="listbox"] li {
+        color: var(--text-primary) !important;
+    }
+    ul[role="listbox"] li:hover {
+        background-color: var(--btn-hover) !important;
+    }
     /* Glass Metrics Strip */
-    .metrics-grid {{
+    .metrics-grid {
         display: grid;
         grid-template-columns: repeat(4, 1fr);
         gap: 12px;
         margin: 1rem 0 1.35rem 0;
-    }}
-    .metric-card {{
-        background: {t['card_bg']};
+    }
+    .metric-card {
+        background: var(--card-bg);
         backdrop-filter: blur(10px);
-        border: 1px solid {t['border']};
+        border: 1px solid var(--border);
         border-radius: 12px;
         padding: 0.85rem 1rem;
-    }}
-    .metric-label {{
+    }
+    .metric-label {
         font-size: 0.68rem;
         font-weight: 600;
         text-transform: uppercase;
         letter-spacing: 0.1em;
-        color: {t['text_secondary']};
-    }}
-    .metric-value {{
+        color: var(--text-secondary);
+    }
+    .metric-value {
         font-family: 'Cormorant Garamond', Georgia, serif;
         font-size: 1.7rem;
         font-weight: 700;
-        color: {t['gold_soft']};
+        color: var(--gold-soft);
         line-height: 1.2;
         margin-top: 2px;
         font-variant-numeric: tabular-nums;
-    }}
+    }
     /* Text Area */
-    .stTextArea textarea {{
-        background-color: {t['input_bg']} !important;
-        border: 1px solid {t['input_border']} !important;
+    .stTextArea textarea {
+        background-color: var(--input-bg) !important;
+        border: 1px solid var(--input-border) !important;
         border-radius: 12px !important;
-        color: {t['text_primary']} !important;
+        color: var(--text-primary) !important;
         font-size: 0.98rem !important;
         padding: 14px 16px !important;
-        caret-color: {t['gold']} !important;
-    }}
-    .stTextArea textarea::placeholder {{
-        color: {t['placeholder']} !important;
-    }}
-    .stTextArea textarea:focus {{
-        border-color: {t['gold']} !important;
+        caret-color: var(--gold) !important;
+    }
+    .stTextArea textarea::placeholder {
+        color: var(--placeholder) !important;
+    }
+    .stTextArea textarea:focus {
+        border-color: var(--gold) !important;
         box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.28) !important;
         outline: none !important;
-    }}
+    }
     /* Pill Buttons */
-    div.stButton > button {{
+    div.stButton > button {
         border-radius: 999px;
         font-weight: 600;
         font-size: 0.86rem;
         letter-spacing: 0.02em;
-        border: 1px solid {t['border']};
-        background-color: {t['btn_bg']};
-        color: {t['btn_text']};
+        border: 1px solid var(--border);
+        background-color: var(--btn-bg);
+        color: var(--btn-text);
         padding: 0.5rem 1.1rem;
         transition: all 0.2s ease;
-    }}
-    div.stButton > button:hover {{
-        background-color: {t['btn_hover']};
-        border-color: {t['gold']};
-        color: {t['text_primary']};
-    }}
+    }
+    div.stButton > button:hover {
+        background-color: var(--btn-hover);
+        border-color: var(--gold);
+        color: var(--text-primary);
+    }
     /* Clear Button (Ruby outline) */
-    div[data-testid="stHorizontalBlock"] > div:last-child div.stButton > button {{
+    div[data-testid="stHorizontalBlock"] > div:last-child div.stButton > button {
         background-color: transparent !important;
         border: 1px solid rgba(220, 38, 38, 0.65) !important;
-        color: {t['fake_text']} !important;
-    }}
-    div[data-testid="stHorizontalBlock"] > div:last-child div.stButton > button:hover {{
+        color: var(--fake-text) !important;
+    }
+    div[data-testid="stHorizontalBlock"] > div:last-child div.stButton > button:hover {
         background-color: rgba(220, 38, 38, 0.14) !important;
         border-color: #DC2626 !important;
-    }}
+    }
     /* Primary Analyze Button (Burnished Gold) */
-    div.stButton > button[kind="primary"] {{
-        background: {t['primary_bg']} !important;
-        color: {t['primary_text']} !important;
+    div.stButton > button[kind="primary"] {
+        background: var(--primary-bg) !important;
+        color: var(--primary-text) !important;
         border: none !important;
         font-weight: 700 !important;
         margin-top: 0.4rem;
         padding: 0.65rem 1.4rem !important;
         box-shadow: 0 6px 20px rgba(212, 175, 55, 0.28);
-    }}
-    div.stButton > button[kind="primary"]:hover {{
+    }
+    div.stButton > button[kind="primary"]:hover {
         opacity: 0.94;
-    }}
+    }
     /* Frosted Verdict Card */
-    .verdict-box {{
+    .verdict-box {
         backdrop-filter: blur(12px);
         -webkit-backdrop-filter: blur(12px);
         border-radius: 14px;
@@ -296,91 +286,91 @@ st.markdown(
         justify-content: space-between;
         align-items: center;
         gap: 1rem;
-    }}
-    .verdict-real {{
-        background: {t['real_bg']};
-        border: 1px solid {t['real_border']};
-        border-left: 5px solid {t['real_border']};
-    }}
-    .verdict-fake {{
-        background: {t['fake_bg']};
-        border: 1px solid {t['fake_border']};
-        border-left: 5px solid {t['fake_border']};
-    }}
-    .verdict-uncertain {{
-        background: {t['unc_bg']};
-        border: 1px solid {t['unc_border']};
-        border-left: 5px solid {t['unc_border']};
-    }}
-    .verdict-meta {{
+    }
+    .verdict-real {
+        background: var(--real-bg);
+        border: 1px solid var(--real-border);
+        border-left: 5px solid var(--real-border);
+    }
+    .verdict-fake {
+        background: var(--fake-bg);
+        border: 1px solid var(--fake-border);
+        border-left: 5px solid var(--fake-border);
+    }
+    .verdict-uncertain {
+        background: var(--unc-bg);
+        border: 1px solid var(--unc-border);
+        border-left: 5px solid var(--unc-border);
+    }
+    .verdict-meta {
         font-size: 0.7rem;
         text-transform: uppercase;
         letter-spacing: 0.1em;
-        color: {t['text_secondary']};
-    }}
-    .verdict-label {{
+        color: var(--text-secondary);
+    }
+    .verdict-label {
         font-family: 'Cormorant Garamond', Georgia, serif;
         font-size: 1.95rem;
         font-weight: 700;
         line-height: 1.15;
         margin-top: 2px;
-    }}
-    .verdict-sub {{
+    }
+    .verdict-sub {
         font-size: 0.83rem;
-        color: {t['text_secondary']};
+        color: var(--text-secondary);
         margin-top: 4px;
-    }}
-    .verdict-conf {{
+    }
+    .verdict-conf {
         text-align: right;
         font-variant-numeric: tabular-nums;
-    }}
+    }
     /* Highlighted Text & LIME Panel */
-    .hl-box, .lime-list {{
-        background: {t['card_bg']};
+    .hl-box, .lime-list {
+        background: var(--card-bg);
         backdrop-filter: blur(10px);
-        border: 1px solid {t['border']};
+        border: 1px solid var(--border);
         border-radius: 12px;
         padding: 1rem 1.2rem;
         margin-bottom: 1rem;
-    }}
-    .hl-box {{
+    }
+    .hl-box {
         line-height: 1.9;
         font-size: 0.96rem;
-        color: {t['text_primary']};
+        color: var(--text-primary);
         word-wrap: break-word;
-    }}
-    .lime-row {{
+    }
+    .lime-row {
         display: flex;
         align-items: center;
         gap: 10px;
         margin-bottom: 9px;
         font-size: 0.85rem;
-    }}
-    .lime-row:last-child {{
+    }
+    .lime-row:last-child {
         margin-bottom: 0;
-    }}
-    .lime-word {{
+    }
+    .lime-word {
         width: 112px;
         flex-shrink: 0;
         font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-        color: {t['text_primary']};
+        color: var(--text-primary);
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
-    }}
-    .lime-bar-wrap {{
+    }
+    .lime-bar-wrap {
         flex: 1;
         min-width: 40px;
-        background: {t['bar_track']};
+        background: var(--bar-track);
         border-radius: 999px;
         height: 9px;
         overflow: hidden;
-    }}
-    .lime-bar {{
+    }
+    .lime-bar {
         height: 100%;
         border-radius: 999px;
-    }}
-    .lime-val {{
+    }
+    .lime-val {
         width: 84px;
         flex-shrink: 0;
         text-align: right;
@@ -388,48 +378,51 @@ st.markdown(
         font-size: 0.78rem;
         font-weight: 600;
         font-variant-numeric: tabular-nums;
-    }}
-    .section-title {{
+    }
+    .section-title {
         font-family: 'Cormorant Garamond', Georgia, serif;
         font-size: 1.3rem;
         font-weight: 700;
-        color: {t['text_primary']};
+        color: var(--text-primary);
         margin: 1.1rem 0 0.5rem 0;
-    }}
+    }
     /* Mobile Responsive */
-    @media (max-width: 640px) {{
-        .block-container {{
-            padding-top: 1.2rem;
-            padding-left: 0.9rem;
-            padding-right: 0.9rem;
-        }}
-        .hero-title {{
-            font-size: 1.85rem;
-        }}
-        .metrics-grid {{
+    @media (max-width: 640px) {
+        .block-container {
+            padding-top: 2.8rem !important;
+            padding-left: 0.9rem !important;
+            padding-right: 0.9rem !important;
+        }
+        .hero-card {
+            padding: 1.35rem 1.25rem;
+        }
+        .hero-title {
+            font-size: 1.9rem;
+        }
+        .metrics-grid {
             grid-template-columns: repeat(2, 1fr);
             gap: 8px;
-        }}
-        .metric-value {{
+        }
+        .metric-value {
             font-size: 1.45rem;
-        }}
-        .verdict-box {{
+        }
+        .verdict-box {
             flex-direction: column;
             align-items: flex-start;
             gap: 0.45rem;
-        }}
-        .verdict-conf {{
+        }
+        .verdict-conf {
             text-align: left;
-        }}
-        .lime-word {{
+        }
+        .lime-word {
             width: 82px;
             font-size: 0.78rem;
-        }}
-        .lime-val {{
+        }
+        .lime-val {
             width: 72px;
             font-size: 0.72rem;
-        }}
-    }}
+        }
+    }
 </style>
 """,
     unsafe_allow_html=True,
@@ -446,7 +439,6 @@ TRACKS = {
             "Linear SVM": ("ng_linear_svm", MODELS_DIR / "ng_linear_svm_pipeline.joblib"),
         },
         "placeholder": "Paste a Nigerian news headline or short article...",
-        # Combined pool — user gets a blind random sample without knowing if it's real or fake
         "samples": [
             "Government introduces N5,000 fine for speaking pidgin in public",
             "INEC releases official timetable for the 2027 general elections",
@@ -521,10 +513,10 @@ def render_highlighted_text(raw_text: str, weights_dict: dict) -> str:
         if key in weights_dict:
             w = weights_dict[key]
             if w > 0:
-                bg = t["hl_real_bg"]
+                bg = "var(--hl-real-bg)"
                 bd = "#10B981"
             else:
-                bg = t["hl_fake_bg"]
+                bg = "var(--hl-fake-bg)"
                 bd = "#DC2626"
             out.append(
                 f"<span style='background:{bg}; border-bottom:2px solid {bd}; "
@@ -535,18 +527,17 @@ def render_highlighted_text(raw_text: str, weights_dict: dict) -> str:
     return "".join(out)
 
 
-# Hero Card
-with h_left:
-    st.markdown(
-        """
+# Full-Width Hero Card
+st.markdown(
+    """
 <div class="hero-card">
     <div class="hero-kicker">Editorial NLP &bull; LIME Verification</div>
     <h1 class="hero-title">Fake News Detection System</h1>
     <p class="hero-subtitle">Analyze Nigerian and Global news headlines with calibrated machine learning and word-level attribution.</p>
 </div>
 """,
-        unsafe_allow_html=True,
-    )
+    unsafe_allow_html=True,
+)
 
 # Inline Controls
 c_track, c_model = st.columns(2)
@@ -629,17 +620,17 @@ if analyze:
 
         if conf < 65.0:
             v_cls = "verdict-uncertain"
-            v_color = t["unc_text"]
+            v_color = "var(--unc-text)"
             v_title = f"Uncertain (Leaning {pred_label})"
             v_sub = "Low confidence — verify this headline with a trusted news source."
         elif pred_label == "Real":
             v_cls = "verdict-real"
-            v_color = t["real_text"]
+            v_color = "var(--real-text)"
             v_title = "Real News"
             v_sub = "Matches statistical patterns of credible headlines in the dataset."
         else:
             v_cls = "verdict-fake"
-            v_color = t["fake_text"]
+            v_color = "var(--fake-text)"
             v_title = "Fake News"
             v_sub = "Matches statistical patterns of misleading headlines in the dataset."
 
@@ -653,7 +644,7 @@ if analyze:
     </div>
     <div class="verdict-conf">
         <div class="verdict-meta">Confidence</div>
-        <div class="verdict-label" style="color:{t['text_primary']};">{conf:.1f}%</div>
+        <div class="verdict-label" style="color:var(--text-primary);">{conf:.1f}%</div>
     </div>
 </div>
 """,
