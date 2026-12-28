@@ -1,17 +1,17 @@
 {
-  "dataset_rows_after_dedup": 793,
+  "dataset_rows_after_dedup": 853,
   "models": {
     "ng_logreg": {
-      "accuracy": 0.9119,
-      "precision": 0.9221,
-      "recall": 0.8987,
-      "f1": 0.9103
+      "accuracy": 0.9357,
+      "precision": 0.9205,
+      "recall": 0.9529,
+      "f1": 0.9364
     },
     "ng_linear_svm": {
-      "accuracy": 0.9245,
-      "precision": 0.9351,
-      "recall": 0.9114,
-      "f1": 0.9231
+      "accuracy": 0.924,
+      "precision": 0.939,
+      "recall": 0.9059,
+      "f1": 0.9222
     }
   }
 }
