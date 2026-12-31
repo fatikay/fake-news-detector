@@ -161,32 +161,110 @@ st.markdown(
     .stMarkdown p {
         color: var(--text-secondary);
     }
-    /* Dropdowns */
+
+    /* Animated Editorial Dropdowns (Dataset Track & Model) */
+    @keyframes menuSlideIn {
+        from {
+            opacity: 0;
+            transform: translateY(-6px) scale(0.985);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
     div[data-baseweb="select"] > div {
+        position: relative;
+        overflow: hidden;
         background-color: var(--card-bg) !important;
         backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
         border: 1px solid var(--input-border) !important;
-        border-radius: 10px !important;
+        border-radius: 12px !important;
         color: var(--text-primary) !important;
+        transition:
+            border-color 0.25s ease,
+            box-shadow 0.25s ease,
+            transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+            background-color 0.25s ease !important;
     }
+
+    /* Subtle gold shimmer sweep on hover */
+    div[data-baseweb="select"] > div::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -120%;
+        width: 60%;
+        height: 100%;
+        background: linear-gradient(
+            120deg,
+            transparent,
+            rgba(212, 175, 55, 0.14),
+            transparent
+        );
+        transition: left 0.55s ease;
+        pointer-events: none;
+    }
+
+    div[data-baseweb="select"] > div:hover {
+        border-color: var(--gold) !important;
+        transform: translateY(-1px);
+        box-shadow:
+            0 6px 18px rgba(0, 0, 0, 0.18),
+            0 0 0 1px rgba(212, 175, 55, 0.35) !important;
+    }
+
+    div[data-baseweb="select"] > div:hover::before {
+        left: 140%;
+    }
+
+    /* Active / Open focus glow */
+    div[data-baseweb="select"] > div:focus-within {
+        border-color: var(--gold) !important;
+        box-shadow:
+            0 0 0 3px rgba(212, 175, 55, 0.24),
+            0 8px 22px rgba(0, 0, 0, 0.22) !important;
+        transform: translateY(-1px);
+    }
+
     div[data-baseweb="select"] span,
     div[data-baseweb="select"] div {
         color: var(--text-primary) !important;
     }
+
+    /* Smooth rotating arrow */
     div[data-baseweb="select"] svg {
         fill: var(--gold) !important;
         color: var(--gold) !important;
+        transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1) !important;
     }
+
+    div[data-baseweb="select"]:has(input[aria-expanded="true"]) svg {
+        transform: rotate(180deg) !important;
+    }
+
+    /* Animated dropdown menu panel */
     ul[role="listbox"] {
         background-color: var(--bg) !important;
-        border: 1px solid var(--input-border) !important;
+        border: 1px solid var(--gold) !important;
+        border-radius: 12px !important;
+        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.32) !important;
+        animation: menuSlideIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
+        overflow: hidden;
     }
+
     ul[role="listbox"] li {
         color: var(--text-primary) !important;
+        transition: background-color 0.18s ease, padding-left 0.18s ease !important;
     }
+
     ul[role="listbox"] li:hover {
         background-color: var(--btn-hover) !important;
+        padding-left: 1.25rem !important;
     }
+
     /* Glass Metrics Strip */
     .metrics-grid {
         display: grid;
