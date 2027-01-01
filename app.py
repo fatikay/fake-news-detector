@@ -162,66 +162,60 @@ st.markdown(
         color: var(--text-secondary);
     }
 
-    /* Guaranteed Animated Border around Dataset Track & Model */
-    @keyframes goldBorderPulse {
-        0%, 100% {
-            box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.35), 0 4px 14px rgba(0, 0, 0, 0.22);
-        }
-        50% {
-            box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.90), 0 0 20px rgba(212, 175, 55, 0.35);
-        }
-    }
-
-    [data-testid="stSelectbox"] {
+    /* Custom Segmented Pill Switchers (Dataset Track & Model) */
+    [data-testid="stRadio"] > div[role="radiogroup"] {
+        display: flex !important;
+        flex-direction: row !important;
+        gap: 8px !important;
         background: var(--card-bg) !important;
-        border-radius: 14px !important;
-        padding: 10px 12px 6px 12px !important;
-        animation: goldBorderPulse 2.4s ease-in-out infinite !important;
-        transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+        border: 1px solid var(--border) !important;
+        border-radius: 999px !important;
+        padding: 5px !important;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22) !important;
     }
 
-    [data-testid="stSelectbox"]:hover {
-        transform: translateY(-2px) !important;
+    /* Hide the default circular radio dot */
+    [data-testid="stRadio"] [data-baseweb="radio"] > div:first-child {
+        display: none !important;
     }
 
-    /* Clean inner select box */
-    [data-testid="stSelectbox"] [data-baseweb="select"] > div {
-        background-color: transparent !important;
-        border: 1px solid rgba(212, 175, 55, 0.45) !important;
-        border-radius: 10px !important;
-        color: var(--text-primary) !important;
+    /* Each option pill */
+    [data-testid="stRadio"] label[data-baseweb="radio"] {
+        flex: 1 !important;
+        justify-content: center !important;
+        margin: 0 !important;
+        padding: 8px 14px !important;
+        border-radius: 999px !important;
+        border: 1px solid transparent !important;
+        cursor: pointer !important;
+        transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
     }
 
-    [data-testid="stSelectbox"] [data-baseweb="select"] span,
-    [data-testid="stSelectbox"] [data-baseweb="select"] div {
-        color: var(--text-primary) !important;
+    [data-testid="stRadio"] label[data-baseweb="radio"] p {
+        font-size: 0.84rem !important;
+        font-weight: 600 !important;
+        color: var(--text-secondary) !important;
+        text-transform: none !important;
+        letter-spacing: 0.01em !important;
+        transition: color 0.25s ease !important;
     }
 
-    /* Rotating gold arrow */
-    [data-testid="stSelectbox"] svg {
-        fill: var(--gold) !important;
-        color: var(--gold) !important;
-        transition: transform 0.25s ease !important;
+    /* Hover state */
+    [data-testid="stRadio"] label[data-baseweb="radio"]:hover {
+        background: var(--btn-hover) !important;
+        border-color: rgba(212, 175, 55, 0.35) !important;
     }
 
-    [data-testid="stSelectbox"]:has(input[aria-expanded="true"]) svg {
-        transform: rotate(180deg) !important;
+    /* Active selected pill (Burnished Gold) */
+    [data-testid="stRadio"] label[data-baseweb="radio"]:has(input:checked) {
+        background: var(--primary-bg) !important;
+        box-shadow: 0 4px 14px rgba(212, 175, 55, 0.38) !important;
+        transform: scale(1.02) !important;
     }
 
-    /* Dropdown option list */
-    ul[role="listbox"] {
-        background-color: var(--bg) !important;
-        border: 1px solid var(--gold) !important;
-        border-radius: 12px !important;
-        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.32) !important;
-    }
-    ul[role="listbox"] li {
-        color: var(--text-primary) !important;
-        transition: background-color 0.18s ease, padding-left 0.18s ease !important;
-    }
-    ul[role="listbox"] li:hover {
-        background-color: var(--btn-hover) !important;
-        padding-left: 1.25rem !important;
+    [data-testid="stRadio"] label[data-baseweb="radio"]:has(input:checked) p {
+        color: var(--primary-text) !important;
+        font-weight: 700 !important;
     }
 
     /* Glass Metrics Strip */
@@ -576,13 +570,21 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# Inline Controls
+# Inline Controls — Custom Pill Switchers
 c_track, c_model = st.columns(2)
 with c_track:
-    selected_track_name = st.selectbox("Dataset Track", list(TRACKS.keys()))
+    selected_track_name = st.radio(
+        "Dataset Track",
+        list(TRACKS.keys()),
+        horizontal=True,
+    )
 track_cfg = TRACKS[selected_track_name]
 with c_model:
-    selected_model_name = st.selectbox("Model", list(track_cfg["models"].keys()))
+    selected_model_name = st.radio(
+        "Model",
+        list(track_cfg["models"].keys()),
+        horizontal=True,
+    )
 metric_key, model_path = track_cfg["models"][selected_model_name]
 
 metrics_data = load_metrics(str(track_cfg["metrics_file"]))
