@@ -162,81 +162,63 @@ st.markdown(
         color: var(--text-secondary);
     }
 
-    /* Animated Editorial Dropdowns (Always-Visible Pulse + Hover Lift) */
-    @keyframes goldGlowPulse {
+    /* Guaranteed Animated Border around Dataset Track & Model */
+    @keyframes goldBorderPulse {
         0%, 100% {
-            border-color: rgba(212, 175, 55, 0.35);
-            box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.10);
+            box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.35), 0 4px 14px rgba(0, 0, 0, 0.22);
         }
         50% {
-            border-color: rgba(212, 175, 55, 0.85);
-            box-shadow: 0 0 14px 1px rgba(212, 175, 55, 0.28);
+            box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.90), 0 0 20px rgba(212, 175, 55, 0.35);
         }
     }
 
-    @keyframes menuSlideIn {
-        from {
-            opacity: 0;
-            transform: translateY(-6px) scale(0.985);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0) scale(1);
-        }
+    [data-testid="stSelectbox"] {
+        background: var(--card-bg) !important;
+        border-radius: 14px !important;
+        padding: 10px 12px 6px 12px !important;
+        animation: goldBorderPulse 2.4s ease-in-out infinite !important;
+        transition: transform 0.2s ease, box-shadow 0.2s ease !important;
     }
 
-    [data-testid="stSelectbox"] div[data-baseweb="select"] > div {
-        background-color: var(--card-bg) !important;
-        backdrop-filter: blur(10px);
-        -webkit-backdrop-filter: blur(10px);
-        border: 1.5px solid var(--gold) !important;
-        border-radius: 12px !important;
-        color: var(--text-primary) !important;
-        animation: goldGlowPulse 3.2s ease-in-out infinite !important;
-        transition:
-            transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-            box-shadow 0.22s ease,
-            border-color 0.22s ease !important;
-    }
-
-    [data-testid="stSelectbox"] div[data-baseweb="select"] > div:hover,
-    [data-testid="stSelectbox"] div[data-baseweb="select"] > div:focus-within {
-        animation: none !important;
-        border-color: var(--gold) !important;
+    [data-testid="stSelectbox"]:hover {
         transform: translateY(-2px) !important;
-        box-shadow:
-            0 0 0 3px rgba(212, 175, 55, 0.26),
-            0 8px 22px rgba(0, 0, 0, 0.28) !important;
     }
 
-    [data-testid="stSelectbox"] div[data-baseweb="select"] span,
-    [data-testid="stSelectbox"] div[data-baseweb="select"] div {
+    /* Clean inner select box */
+    [data-testid="stSelectbox"] [data-baseweb="select"] > div {
+        background-color: transparent !important;
+        border: 1px solid rgba(212, 175, 55, 0.45) !important;
+        border-radius: 10px !important;
         color: var(--text-primary) !important;
     }
 
-    [data-testid="stSelectbox"] div[data-baseweb="select"] svg {
+    [data-testid="stSelectbox"] [data-baseweb="select"] span,
+    [data-testid="stSelectbox"] [data-baseweb="select"] div {
+        color: var(--text-primary) !important;
+    }
+
+    /* Rotating gold arrow */
+    [data-testid="stSelectbox"] svg {
         fill: var(--gold) !important;
         color: var(--gold) !important;
-        transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1) !important;
+        transition: transform 0.25s ease !important;
     }
 
-    [data-testid="stSelectbox"] div[data-baseweb="select"]:has(input[aria-expanded="true"]) svg {
+    [data-testid="stSelectbox"]:has(input[aria-expanded="true"]) svg {
         transform: rotate(180deg) !important;
     }
 
+    /* Dropdown option list */
     ul[role="listbox"] {
         background-color: var(--bg) !important;
         border: 1px solid var(--gold) !important;
         border-radius: 12px !important;
         box-shadow: 0 14px 32px rgba(0, 0, 0, 0.32) !important;
-        animation: menuSlideIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
     }
-
     ul[role="listbox"] li {
         color: var(--text-primary) !important;
         transition: background-color 0.18s ease, padding-left 0.18s ease !important;
     }
-
     ul[role="listbox"] li:hover {
         background-color: var(--btn-hover) !important;
         padding-left: 1.25rem !important;
